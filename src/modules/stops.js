@@ -424,6 +424,7 @@ if(l.scheduled){
 return `<div class="lineRow" onclick="selectLine(${i})">
 <div class="badge" style="background:var(--river-soft);color:var(--river);">${l.number}</div>
 <div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${l.dest}</small>` : ''}</div>
+<button type="button" class="infoBtn" onclick="event.stopPropagation();showScheduleModal(${l.patternId}, ${jsStr(l.number)})" title="Ver grade de horários" aria-label="Ver grade de horários da linha ${l.number}">${clockIcon}</button>
 <div class="eta">—<small>ver horário</small></div>
 </div>`;
 }
@@ -431,6 +432,7 @@ const eta = fmtEta(l.etaMin, l.schedTime);
 return `<div class="lineRow" onclick="selectLine(${i})">
 <div class="badge">${l.number}</div>
 <div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${l.dest}</small>` : ''}</div>
+<button type="button" class="infoBtn" onclick="event.stopPropagation();showScheduleModal(${l.patternId}, ${jsStr(l.number)})" title="Ver grade de horários" aria-label="Ver grade de horários da linha ${l.number}">${clockIcon}</button>
 <div class="eta ${eta.cls}">${eta.label}<small>${eta.isSched ? 'programado' : 'previsão'}</small></div>
 </div>`;
 }).join("");
