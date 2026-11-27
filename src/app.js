@@ -68,6 +68,9 @@ try{
 startGpsTracking();
 setupNativeIntegrations();
 
+// Campo de busca perde o foco ao tocar fora ou quando o teclado fecha.
+initSearchFocus();
+
 // Checagem automática de atualização (só no Android nativo — ver IS_NATIVE
 // em settings.js), disparada sem bloquear o resto da inicialização e com um
 // pequeno atraso: deixa a tela inicial (mapa, GPS) terminar de aparecer
@@ -130,6 +133,7 @@ import {
 } from "./modules/updates.js";
 import { saveRotationEnabled } from "./modules/state.js";
 import { retryLast } from "./modules/utils.js";
+import { initSearchFocus } from "./modules/search-focus.js";
 
 Object.assign(window, {
   // "state" precisa estar aqui: o botão "Ver ruas desta linha" (stops.js)

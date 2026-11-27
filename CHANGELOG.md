@@ -34,6 +34,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 ### Corrigido
 
 - **Telas não ficam mais "carregando" pra sempre com rede ruim**: toda consulta à rede (dados de ônibus, busca de endereço, clima, localização aproximada, atualização e foto do desenvolvedor) agora tem tempo limite de 10 segundos e mostra "A conexão demorou demais. Tente de novo." em vez de esperar sem fim.
+- Campo de busca perde o foco ao tocar fora dele ou quando o teclado fecha; rolar a tela não tira o foco e o toque não é consumido.
 
 ## [1.8.0] — 2026-11-06
 
