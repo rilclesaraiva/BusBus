@@ -10,8 +10,15 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 - **`ARCHITECTURE.md`**: visão geral do build e do Worker e mapa dos módulos, tirados do `CLAUDE.md` (o projeto passou de 5 funcionalidades, gatilho do documento de estrutura). O `CLAUDE.md` e o README apontam pra ele.
 
+- **`docs/licenses.md`** (página "Licenças e atribuições" no GitHub Pages): a licença GPL-3.0 do BusBus, as bibliotecas incluídas no app e os serviços e dados de terceiros usados.
+- **Passo "Postar o erro no commit" no CI**: se o build falhar, o workflow comenta o erro no commit (a sessão da IA não consegue ler os logs do Actions).
+
 ### Alterado
 
+- **"Licenças e atribuições" agora abre no navegador** (`docs/licenses.md`), no bloco Legal da tela Sobre, junto com Privacidade e Termos. O modal de dentro do app saiu, e com ele a consulta de ícones ao serviço do Google; a política de privacidade foi atualizada (sem a linha do Google) e a captura de tela do modal saiu do README.
+- **CI atualizado ao modelo do documento de 20/11/2026**: `setup-java@v6`, `upload-artifact@v7` (com erro se não houver arquivo), `action-gh-release@v3`, checagem da tag por `git ls-remote` e comparação literal do número da versão no CHANGELOG.
+- **`-dontobfuscate` virou a primeira linha de `proguard-rules.pro`**, como manda o documento (sem mudar o comportamento do R8).
+- **CLAUDE.md alinhado à versão de 20/11/2026 do documento**: limites do produto, decisões mantidas e recusadas, regras de achados (`ACHADOS.md`), de bug sem reprodução (log primeiro) e de ferramenta temporária, fechamento do CHANGELOG acima de 300 linhas, `versionCode` que nunca desce, Ajustes/Sobre/Atualizações descritos.
 - **`updates.js` ganhou o cabeçalho de licença** que os outros módulos já tinham (só comentário, sem mudança de comportamento).
 - **Build para vistoria agora leva o número da execução no nome** (`busbus_v1.8.0-build123.apk`), pra dois builds da mesma versão não se confundirem. A Release continua publicando `busbus_v{versão}.apk`, que é o mesmo APK do build vistoriado, só renomeado.
 - **R8 também remove recursos sem uso** (`shrinkResources true`), como manda a estrutura do projeto.

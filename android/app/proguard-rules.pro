@@ -1,3 +1,8 @@
+-dontobfuscate
+# ^ R8 ligado sem ofuscação (regra do projeto, ver CLAUDE.md): nomes de classes e
+# métodos continuam legíveis, o que mantém os stack traces claros e evita
+# quebrar a reflexão do Capacitor. Tem de ser a primeira linha do arquivo.
+
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
@@ -21,9 +26,6 @@
 #-renamesourcefileattribute SourceFile
 
 # --- BusBus ---
-# R8 ligado sem ofuscação: nomes de classes e métodos continuam legíveis,
-# o que mantém os stack traces claros e evita quebrar a reflexão do Capacitor.
--dontobfuscate
 
 # O Capacitor localiza plugins e métodos expostos ao JavaScript por reflexão
 # e anotações; sem isso o R8 pode remover o que o WebView chama.

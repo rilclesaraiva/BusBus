@@ -7,7 +7,7 @@ import { el, render, isOfflineError } from "./utils.js";
 import { updateHeaderAndNav } from "./nav.js";
 import {
   paletteIcon, locIcon, rotateSettingIcon, mapThemeIcon, githubIcon,
-  licenseIcon, shieldIcon, heartIcon, favicon, osmLogoDataUri, updateIcon, bugIcon, docIcon,
+  licenseIcon, shieldIcon, heartIcon, updateIcon, bugIcon, docIcon,
 } from "./icons.js";
 import { destroyLeafletMap, leafletMap } from "./map.js";
 import { initLeafletMapOnce } from "./map.js";
@@ -193,14 +193,6 @@ render(`
 </div>
 <div class="chev">›</div>
 </div>
-<div class="settingsRow link" onclick="openLicensesModal()">
-<div class="settingsIcon">${licenseIcon}</div>
-<div class="rowBody">
-<div class="rowTitle">Licenças &amp; Atribuições</div>
-<div class="rowDesc">Mapas, clima e outros serviços de terceiros usados no app.</div>
-</div>
-<div class="chev">›</div>
-</div>
 </div>
 <div class="sectionLabel">Legal</div>
 <div class="settingsGroup">
@@ -217,6 +209,14 @@ render(`
 <div class="rowBody">
 <div class="rowTitle">Termos de uso</div>
 <div class="rowDesc">As regras para usar o app</div>
+</div>
+<div class="chev">›</div>
+</div>
+<div class="settingsRow link" onclick="window.open('${LICENSES_URL}', '_blank')">
+<div class="settingsIcon">${licenseIcon}</div>
+<div class="rowBody">
+<div class="rowTitle">Licenças e atribuições</div>
+<div class="rowDesc">A licença do app e as bibliotecas e serviços de terceiros usados</div>
 </div>
 <div class="chev">›</div>
 </div>
@@ -336,44 +336,9 @@ export const PRIVACY_URL = "https://rilclesaraiva.github.io/BusBus/privacy";
 
 export const TERMS_URL = "https://rilclesaraiva.github.io/BusBus/terms";
 
+export const LICENSES_URL = "https://rilclesaraiva.github.io/BusBus/licenses";
+
 export const RELEASES_API_URL = "https://api.github.com/repos/rilclesaraiva/BusBus/releases/latest";
 
 export const RELEASES_PAGE_URL = `${GITHUB_URL}/releases`;
 
-export const LICENSE_ITEMS = [
-{ name: "OpenStreetMap", icon: osmLogoDataUri, url: "https://www.openstreetmap.org", desc: "Mapas e busca de endereços são fornecidos pelos colaboradores do OpenStreetMap, sob a licença Open Database License (ODbL)." },
-{ name: "Leaflet", icon: favicon("leafletjs.com"), url: "https://leafletjs.com", desc: "Biblioteca de código aberto que desenha o mapa interativo do app. Licença BSD-2-Clause." },
-{ name: "Open-Meteo", icon: favicon("open-meteo.com"), url: "https://open-meteo.com", desc: "Previsão do tempo gratuita e sem necessidade de cadastro, usada no widget de clima. Licença CC BY 4.0." },
-{ name: "ipapi.co", icon: favicon("ipapi.co"), url: "https://ipapi.co", desc: "Estimativa de localização aproximada por IP, usada só quando o GPS falha ou é negado." },
-{ name: "Prefeitura de Belém / SEGBEL", icon: favicon("belem.pa.gov.br"), url: "https://seguranca.belem.pa.gov.br/linhas/", desc: "As listas de ruas de \"Ruas da linha\" vêm dos itinerários oficiais publicados pela Prefeitura de Belém, através da Segbel (Segurança, Ordem Pública e Mobilidade)." },
-];
-
-export function openLicensesModal(){
-const items = LICENSE_ITEMS.map(it => `
-<div class="licenseItem">
-<img class="licenseLogo" src="${it.icon}" alt="" onerror="this.style.display='none'">
-<div class="licenseBody">
-<div class="licenseTitle">${it.name}</div>
-<div class="licenseDesc">${it.desc}</div>
-<a class="licenseLink" href="${it.url}" target="_blank">${it.url}</a>
-</div>
-</div>`).join("");
-openModal(`
-<div class="modalHead"><h3>Licenças &amp; Atribuições</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
-<div class="aboutText" style="margin-bottom:10px;">O BusBus é feito com a ajuda de serviços e bibliotecas de terceiros, gratuitos e abertos. O devido crédito vai todo pra eles:</div>
-<div class="licenseItem">
-<div class="licenseBody">
-<div class="licenseTitle">BusBus</div>
-<div class="licenseDesc">Código aberto sob a GNU GPL v3: livre para usar, estudar, modificar e compartilhar.</div>
-<a class="licenseLink" href="${GITHUB_URL}/blob/main/LICENSE" target="_blank">${GITHUB_URL}/blob/main/LICENSE</a>
-</div>
-</div>
-<div class="licenseItem">
-<div class="licenseBody">
-<div class="licenseTitle">Dados de transporte em tempo real</div>
-<div class="licenseDesc">Paradas, linhas e posição dos ônibus vêm de um serviço de dados de transporte público de Belém, acessado através do proxy próprio do BusBus.</div>
-</div>
-</div>
-${items}
-`);
-}

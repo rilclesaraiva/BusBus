@@ -57,11 +57,7 @@ O app nunca fala direto com a API de dados de transporte. Todas as chamadas pass
 
 ## 🙏 Dados e serviços de terceiros
 
-O BusBus é construído sobre serviços gratuitos e de código aberto. A lista completa, com descrição e licença de cada um, está dentro do próprio app em **Ajustes → Licenças & Atribuições**:
-
-<div align="center">
-<img src="./licencas.png" width="220">
-</div>
+O BusBus é construído sobre serviços gratuitos e de código aberto. A lista completa, com descrição e licença de cada um, está em [`docs/licenses.md`](docs/licenses.md), publicada no GitHub Pages ([Licenças e atribuições](https://rilclesaraiva.github.io/BusBus/licenses)) e acessível no app em **Ajustes → Sobre → Legal**:
 
 - [OpenStreetMap](https://www.openstreetmap.org) — mapas e geocodificação, via Nominatim (ODbL)
 - [Photon (Komoot)](https://photon.komoot.io) — busca de endereço enquanto você digita (dados do OpenStreetMap, ODbL)
@@ -142,6 +138,7 @@ Este projeto é distribuído sob a [GNU General Public License v3.0](./LICENSE).
 
 - [Política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy)
 - [Termos de uso](https://rilclesaraiva.github.io/BusBus/terms)
+- [Licenças e atribuições](https://rilclesaraiva.github.io/BusBus/licenses)
 
 ## ☕ Apoie o projeto
 
