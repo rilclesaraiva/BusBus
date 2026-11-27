@@ -27,6 +27,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **CLAUDE.md alinhado à versão atual do documento de estrutura**: tipo do projeto e nome dos arquivos registrados, e a regra de versionamento (número calculado, nunca escolhido; número fora da regra não é usado).
 
 - **"Verificar atualizações" e "Avisos de atualização" saíram de Sobre e foram pro fim da lista de Ajustes**, no grupo "Atualizações", logo acima de "Sobre".
+- **O proxy (Worker) só repassa os endereços que o app usa** (linhas, paradas, previsões, itinerários, paradas próximas), com números e coordenadas validados; qualquer outro caminho dá 404 e query extra é descartada. Antes ele repassava qualquer caminho à API de origem. **Precisa de deploy manual do Worker pra valer.**
 
 ## [1.8.0] — 2026-11-06
 

@@ -47,6 +47,24 @@ function corsHeaders() {
   };
 }
 
+// Caminhos aceitos (a lista dos endpoints que o app chama; ver api.js e stops.js).
+const ID = "\\d{1,9}";
+const COORD = "-?\\d{1,3}(?:\\.\\d{1,15})?";
+const ALLOWED_PATHS = [
+  { re: new RegExp(`^/allLines/${ID}$`) },
+  { re: new RegExp(`^/allPoints/${ID}$`) },
+  { re: new RegExp(`^/pattern/${ID}/${ID}$`) },
+  { re: new RegExp(`^/departure/${ID}/${ID}$`) },
+  { re: new RegExp(`^/linesFromBusstop/${ID}/${ID}$`) },
+  { re: new RegExp(`^/forecast/lines/fromPoint/${ID}/${ID}$`) },
+  { re: new RegExp(`^/all/forecast/${ID}/${ID}/${ID}$`) },
+  { re: new RegExp(`^/busStop/${COORD}/${COORD}/${ID}$`), radius: true },
+];
+
+export function matchAllowed(pathname) {
+  return ALLOWED_PATHS.find((p) => p.re.test(pathname)) || null;
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders();
@@ -91,7 +109,31 @@ export default {
       );
     }
 
-    const upstreamUrl = env.UPSTREAM + url.pathname + url.search;
+    // Só os caminhos que o app realmente usa (lista fechada, números e
+    // coordenadas validados): qualquer outra coisa nunca chega à API de
+    // origem. Antes, o Worker repassava qualquer caminho e query.
+    const allowed = matchAllowed(url.pathname);
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "not_found" }), {
+        status: 404,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    // Único parâmetro de query aceito: radiusInMeters (só em /busStop).
+    let query = "";
+    if (allowed.radius) {
+      const r = url.searchParams.get("radiusInMeters");
+      if (r !== null) {
+        if (!/^\d{1,5}$/.test(r)) {
+          return new Response(JSON.stringify({ error: "bad_request" }), {
+            status: 400,
+            headers: { ...cors, "Content-Type": "application/json" },
+          });
+        }
+        query = "?radiusInMeters=" + r;
+      }
+    }
+    const upstreamUrl = env.UPSTREAM + url.pathname + query;
 
     try {
       const upstreamRes = await fetch(upstreamUrl, {
