@@ -12,6 +12,8 @@ O BusBus é um app gratuito e independente de rastreamento de ônibus de Belém 
 
 ## Localização
 
+No app Android, o BusBus só pede permissão de notificações se você tocar no sininho de uma linha pra ser avisado de que o ônibus está chegando. O aviso é uma notificação local, agendada no seu aparelho a partir da previsão que o app já mostra: nada é enviado a nenhum servidor por causa dele, e você pode desligá-lo na mesma tela ou nas configurações do celular. O app também declara as permissões que o Android exige pra agendar esses avisos (alarmes e reagendar depois de reiniciar o celular).
+
 O BusBus pede permissão de localização só pra mostrar no mapa as paradas e ônibus mais próximos de você e calcular distâncias. Pra isso, **a sua posição é enviada** ao proxy do BusBus e ao serviço de previsão do tempo (detalhes abaixo). O código do proxy (público, em `worker.js`) só repassa a consulta e devolve a resposta, e não grava a posição. Se você negar ou desativar a permissão, o app continua funcionando, só não consegue mostrar automaticamente o que está perto.
 
 ## Pra quem vai o quê

@@ -20,6 +20,7 @@ import {
 // no topo do módulo.
 import { pushNav, updateHeaderAndNav, bumpNavToken, navToken } from "./nav.js";
 import { startGpsTracking } from "./gps.js";
+import { ALERTS_AVAILABLE, etaOf, toggleAlert, refreshAlerts, isAlertActive, bellSvg, showAlertMsg } from "./arrival-alert.js";
 
 export function weatherEmoji(code){
 if(code === 0) return "☀️";
@@ -393,6 +394,7 @@ etaMin: null, schedTime: null, scheduled: true
 if(myToken !== navToken) return false; // a pessoa já saiu dessa tela enquanto isso carregava
 state.lines = lines;
 renderLines();
+refreshAlerts(id, state.stopSel ? state.stopSel.name : "", lines);
 return true;
 }catch(e){
 if(myToken !== navToken) return false;
@@ -427,9 +429,13 @@ return `<div class="lineRow" onclick="selectLine(${i})">
 </div>`;
 }
 const eta = fmtEta(l.etaMin, l.schedTime);
+const canAlert = ALERTS_AVAILABLE && etaOf(l) !== null;
+const alertOn = canAlert && isAlertActive(state.stopSel.id, l);
+const alertBtn = canAlert ? `<button type="button" class="alertBtn ${alertOn ? 'on' : ''}" aria-pressed="${alertOn}" aria-label="${alertOn ? 'Desligar aviso da linha ' : 'Avisar quando a linha '}${l.number}${alertOn ? '' : ' estiver chegando'}" onclick="event.stopPropagation();toggleArrivalAlert(${i})">${bellSvg(alertOn)}</button>` : "";
 return `<div class="lineRow" onclick="selectLine(${i})">
 <div class="badge">${l.number}</div>
 <div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${l.dest}</small>` : ''}</div>
+${alertBtn}
 <div class="eta ${eta.cls}">${eta.label}<small>${eta.isSched ? 'programado' : 'previsão'}</small></div>
 </div>`;
 }).join("");
@@ -447,6 +453,14 @@ ${anyScheduled ? `<div style="font-size:12px;color:var(--ink-soft);margin-bottom
 ${rows || `<div class="empty">Nenhuma linha cadastrada pra essa parada. A fonte de dados não liga linhas a ela; tente outra parada próxima.</div>`}
 </section>
 `);
+}
+
+export async function toggleArrivalAlert(i){
+const l = state.lines[i];
+if(!l || !state.stopSel) return;
+try{ await toggleAlert(state.stopSel.id, state.stopSel.name, l); }
+catch(e){ console.error("[BusBus] aviso de chegada falhou:", e); showAlertMsg("Não consegui ligar o aviso agora."); }
+if(state.view === "lines") renderLines();
 }
 
 export async function selectLine(i){

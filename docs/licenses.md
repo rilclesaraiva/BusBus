@@ -18,7 +18,7 @@ Código aberto sob a **GNU General Public License v3.0** (GPL-3.0): livre para u
 
 - **[Leaflet](https://leafletjs.com)**: desenha o mapa interativo. Licença BSD-2-Clause.
 - **[leaflet-rotate](https://github.com/Raruto/leaflet-rotate)**: rotação do mapa. Licença MIT.
-- **[Capacitor](https://capacitorjs.com)** (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/filesystem`, `@capacitor/share`, `@capacitor/status-bar`): empacota o site como app Android. Licença MIT.
+- **[Capacitor](https://capacitorjs.com)** (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/filesystem`, `@capacitor/local-notifications`, `@capacitor/share`, `@capacitor/status-bar`): empacota o site como app Android. Licença MIT.
 
 ## Serviços de terceiros
 
