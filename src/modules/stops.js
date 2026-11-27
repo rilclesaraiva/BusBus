@@ -6,7 +6,7 @@ import L from "leaflet";
 import { state, CITY, isFavorite } from "./state.js";
 import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout, friendlyErrMsg } from "./utils.js";
 import { api } from "./api.js";
-import { pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon } from "./icons.js";
+import { pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon, clockIcon } from "./icons.js";
 import { getDepartureSchedule, fetchScheduledLinesAtStop } from "./api.js";
 import {
   destroyLeafletMap, initLeafletMapOnce, updateMapUserPosition, focusStopOnMap,
@@ -20,6 +20,7 @@ import {
 // no topo do módulo.
 import { pushNav, updateHeaderAndNav, bumpNavToken, navToken } from "./nav.js";
 import { startGpsTracking } from "./gps.js";
+import { openModal } from "./settings.js";
 
 export function weatherEmoji(code){
 if(code === 0) return "☀️";
@@ -539,6 +540,30 @@ export function clearBusMarkerTracking(){
 Object.values(busMarkersByPlate).forEach(m => { if(m._busAnimFrame) cancelAnimationFrame(m._busAnimFrame); });
 busMarkersByPlate = {};
 busMarkersNoPlate = [];
+state.focusBusPlate = null;
+}
+
+// Realça o ônibus escolhido no mapa e apaga os outros. Sem escolha, todos iguais.
+function applyBusFocusStyles(){
+const f = state.focusBusPlate;
+const style = (m, focused) => {
+m.setZIndexOffset(focused ? 1000 : 0);
+const e = m.getElement && m.getElement();
+if(e) e.style.opacity = (f && !focused) ? "0.4" : "1";
+};
+Object.entries(busMarkersByPlate).forEach(([plate, m]) => style(m, plate === f));
+busMarkersNoPlate.forEach(m => style(m, false));
+}
+
+// Toque num ônibus da lista: segue só ele. Outro ônibus troca o foco; o mesmo
+// de novo volta à visão geral (todos os ônibus + parada).
+export function toggleFocusBus(plate){
+if(!plate) return;
+state.focusBusPlate = state.focusBusPlate === plate ? null : plate;
+setFollowBus(true); // liga o seguimento e zera a chave de enquadramento
+fitMapToBusAndStop();
+applyBusFocusStyles();
+renderBusListOnly();
 }
 
 // Dura bem menos que o intervalo de 10s do auto-update (startPolling), pra
@@ -582,6 +607,11 @@ eta: b.arrivalTime, dest: b.destination
 // Mesmo veículo repetido na resposta = um ônibus só. Sem placa, a posição
 // e a previsão idênticas fazem o papel de identificador.
 state.buses = dedupeBy(state.buses, b => b.plate ? "p:" + b.plate : `l:${b.lat},${b.lng},${b.eta}`);
+// O ônibus escolhido saiu da leitura (terminou a viagem, por exemplo): volta à visão geral.
+if(state.focusBusPlate && !state.buses.some(b => b.plate === state.focusBusPlate)){
+state.focusBusPlate = null;
+resetBusFit();
+}
 if(!busMarkersGroup) return;
 // Sem placa não tem como saber se é "o mesmo" veículo da leitura
 // anterior — redesenha esses do zero sempre.
@@ -611,6 +641,7 @@ if(marker._busAnimFrame) cancelAnimationFrame(marker._busAnimFrame);
 busMarkersGroup.removeLayer(marker);
 delete busMarkersByPlate[plate];
 });
+applyBusFocusStyles();
 fitMapToBusAndStop();
 renderBusListOnly();
 }catch(e){ console.error("[BusBus] erro ao atualizar ônibus:", e); }
@@ -634,6 +665,25 @@ ${nextIdx === -1 ? `<div style="font-size:12px;color:var(--ink-soft);margin-top:
 `;
 }
 
+// Os dois botões do cabeçalho da lista de veículos: grade de horários e ruas da linha.
+function lineInfoButtons(){
+return `<div class="titleBtns">
+<button class="infoBtn" onclick="showScheduleModal(state.lineSel.patternId, state.lineSel.number)" title="Ver grade de horários" aria-label="Ver grade de horários">${clockIcon}</button>
+<button class="infoBtn" onclick="showRouteStreetsModal(state.lineSel.busServiceId, state.lineSel.patternId, state.route, state.lineSel.number)" title="Ver ruas desta linha" aria-label="Ver ruas desta linha">i</button>
+</div>`;
+}
+
+// Grade de horários programados da linha, disponível mesmo com ônibus ao vivo.
+export async function showScheduleModal(patternId, lineNumber){
+openModal(`
+<div class="modalHead"><h3>Horários da linha ${lineNumber || ""}</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
+<div id="scheduleModalBody">${statusHTML("Buscando horários…", true)}</div>
+`);
+const sched = await getDepartureSchedule(patternId);
+const body = el("scheduleModalBody");
+if(body) body.innerHTML = renderScheduleHTML(sched);
+}
+
 export function renderBusListOnly(){
 const secEl = el("busListSection");
 if(!secEl) return;
@@ -641,7 +691,9 @@ if(state.buses.length){
 const busList = state.buses.map(b=>{
 const eta = fmtEta(b.eta);
 const lineFullName = b.dest ? `${state.lineSel.name} (${b.dest})` : state.lineSel.name;
-return `<div class="lineRow">
+const canFocus = !!b.plate;
+const sel = canFocus && b.plate === state.focusBusPlate;
+return `<div class="lineRow ${sel ? 'busSelected' : ''}"${canFocus ? ` onclick="toggleFocusBus(${jsStr(b.plate)})" role="button" tabindex="0" aria-pressed="${sel}"` : ""}>
 <div class="badge" style="background:var(--now-soft);color:var(--now);">${busIcon}</div>
 <div class="dest">
 ${lineFullName}
@@ -654,8 +706,9 @@ ${lineFullName}
 secEl.innerHTML = `
 <div class="sectionTitleRow">
 <div class="sectionTitle">Veículos nesta linha</div>
-<button class="infoBtn" onclick="showRouteStreetsModal(state.lineSel.busServiceId, state.lineSel.patternId, state.route, state.lineSel.number)" title="Ver ruas desta linha">i</button>
+${lineInfoButtons()}
 </div>
+${state.buses.filter(b => b.plate).length > 1 ? `<div class="busHint">${state.focusBusPlate ? "Seguindo só o veículo escolhido. Toque nele de novo pra ver todos." : "Toque num veículo pra acompanhar só ele no mapa."}</div>` : ""}
 ${busList}
 `;
 return;
@@ -663,7 +716,7 @@ return;
 secEl.innerHTML = `
 <div class="sectionTitleRow">
 <div class="sectionTitle">Veículos nesta linha</div>
-<button class="infoBtn" onclick="showRouteStreetsModal(state.lineSel.busServiceId, state.lineSel.patternId, state.route, state.lineSel.number)" title="Ver ruas desta linha">i</button>
+${lineInfoButtons()}
 </div>
 <div class="empty" style="padding:24px 20px 10px;">Nenhum ônibus ativo com GPS nesta linha no momento. A lista atualiza sozinha quando algum começar a circular.</div>
 <div class="sectionTitle">Horário programado</div>

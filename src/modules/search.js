@@ -4,7 +4,7 @@
 
 import { state } from "./state.js";
 import { el, jsStr, friendlyErrMsg, statusHTML, normalize, render, mapLoadingHTML } from "./utils.js";
-import { pinIcon } from "./icons.js";
+import { pinIcon, clockIcon } from "./icons.js";
 import { ensureAllPoints, ensureAllLines, api } from "./api.js";
 import { CITY } from "./state.js";
 import { pushNav, bumpNavToken, navToken } from "./nav.js";
@@ -195,7 +195,7 @@ resEl.innerHTML = matches.length ? matches.map(l => `
 <div class="lineRow" onclick="searchSelectLine(${l.id})">
 <div class="badge">${l.numero || "—"}</div>
 <div class="dest">${l.name}</div>
-${l.trajetos[0] ? `<button class="infoBtn" onclick="event.stopPropagation();showRouteStreetsModal(${l.id}, ${l.trajetos[0].id}, null, ${jsStr(l.numero)})" title="Ver ruas desta linha">i</button>` : ""}
+${l.trajetos[0] ? `<div class="titleBtns"><button class="infoBtn" onclick="event.stopPropagation();showScheduleModal(${l.trajetos[0].id}, ${jsStr(l.numero)})" title="Ver grade de horários" aria-label="Ver grade de horários">${clockIcon}</button><button class="infoBtn" onclick="event.stopPropagation();showRouteStreetsModal(${l.id}, ${l.trajetos[0].id}, null, ${jsStr(l.numero)})" title="Ver ruas desta linha" aria-label="Ver ruas desta linha">i</button></div>` : ""}
 </div>`).join("") : `<div class="empty">Nenhuma linha encontrada. Tente o número da linha ou parte do nome do bairro.</div>`;
 }
 

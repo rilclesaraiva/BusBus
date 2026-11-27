@@ -406,17 +406,19 @@ export function resetBusFit(){ lastFitKey = null; }
 
 export function fitMapToBusAndStop(){
 if(!leafletMap || !state.followBusEnabled) return;
-if(!state.buses.length || !state.stopSel || !state.stopSel.lat) return;
+// Com um ônibus escolhido na lista, só ele (e a parada) entra no enquadramento.
+const list = state.focusBusPlate ? state.buses.filter(b => b.plate === state.focusBusPlate) : state.buses;
+if(!list.length || !state.stopSel || !state.stopSel.lat) return;
 try{
 const bounds = L.latLngBounds([[state.stopSel.lat, state.stopSel.lng]]);
 let minDist = Infinity;
-state.buses.forEach(b => {
+list.forEach(b => {
 bounds.extend([b.lat, b.lng]);
 const d = metersBetween(state.stopSel, b);
 if(d < minDist) minDist = d;
 });
 const maxZoom = minDist < 250 ? 18 : (minDist < 800 ? 17 : 15.5);
-const key = [maxZoom, state.stopSel.lat, state.stopSel.lng, ...state.buses.flatMap(b => [b.lat, b.lng])].join("|");
+const key = [maxZoom, state.stopSel.lat, state.stopSel.lng, ...list.flatMap(b => [b.lat, b.lng])].join("|");
 if(key === lastFitKey) return;
 lastFitKey = key;
 if(typeof leafletMap.flyToBounds === "function"){

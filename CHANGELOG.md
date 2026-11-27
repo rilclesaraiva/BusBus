@@ -12,6 +12,8 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - O campo de busca deixa de ficar com o cursor piscando depois que o teclado fecha ou quando você toca fora dele.
 - Os ícones dos Ajustes ficaram coloridos por categoria, e os textos de "nada encontrado" agora dizem o que fazer.
 - Melhorias de acessibilidade: leitores de tela agora leem os botões só com ícone, dá pra usar o app pelo teclado e as animações diminuem se o celular estiver com "reduzir movimento".
+- Na tela de uma linha com mais de um ônibus, toque num veículo da lista pra acompanhar só ele no mapa; toque em outro pra trocar, ou no mesmo de novo pra voltar a ver todos.
+- Novo botão de relógio ao lado do "i" mostra a grade de horários da linha, mesmo quando há ônibus rodando.
 
 ### Adicionado
 
@@ -24,6 +26,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Seção "Para quem usa" no CHANGELOG (frases simples sobre o que muda pra quem usa o app, sempre no topo) e teste que confere; regra no CLAUDE.md.
 - Acessibilidade: `a11y.js` (papel de botão, foco e Enter/Espaço em elementos clicáveis que não são <button>, aria-label a partir do title), aria-current na navegação, role de diálogo nos painéis, aria-live nos avisos, `prefers-reduced-motion` (CSS, rolagem e animações do Leaflet) e foco visível.
 - `ACHADOS.md` (hipóteses e observações de estrutura, sem agir sobre elas), seção "Comportamentos em detalhe" e "Pontos de atenção" no `ARCHITECTURE.md`, testes da camada de API e da deduplicação de linhas, e o passo `gradle/actions/setup-gradle@v6` no CI.
+- Foco por ônibus na lista de veículos (segue só o escolhido) e botão de grade de horários (modal) na lista de veículos e nos resultados da busca.
 
 ### Alterado
 
