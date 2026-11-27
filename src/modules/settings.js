@@ -12,6 +12,7 @@ import {
 import { destroyLeafletMap, leafletMap } from "./map.js";
 import { initLeafletMapOnce } from "./map.js";
 import { fetchStopsSilent } from "./stops.js";
+import { storedDeveloperPhoto, refreshDeveloperPhoto } from "./developer.js";
 import { noticesStatusText, clearNotices, setNoticePause, PAUSE_WEEK_MS, PAUSE_MONTH_MS } from "./updates.js";
 // Usado pra decidir se a checagem automática de atualização roda ao abrir o
 // app (ver IS_NATIVE e checkForUpdateOnStartup, mais abaixo) — no site/PWA a
@@ -20,6 +21,10 @@ import { noticesStatusText, clearNotices, setNoticePause, PAUSE_WEEK_MS, PAUSE_M
 import { Capacitor } from "@capacitor/core";
 
 export const IS_NATIVE = Capacitor.isNativePlatform();
+
+// Tipo de build, lido do build do Vite: o site e o APK publicados são sempre
+// RELEASE; DEBUG só no servidor de desenvolvimento.
+export const BUILD_TYPE = import.meta.env.DEV ? "DEBUG" : "RELEASE";
 
 // Posição de rolagem da aba de Ajustes — guardada ao sair dela (ver
 // saveConfigScroll/navTo/handlePopState em nav.js) e restaurada ao
@@ -33,11 +38,60 @@ export let savedConfigScrollY = 0;
 
 export function saveConfigScroll(){ if(state.view === "config") savedConfigScrollY = window.scrollY; }
 
+// Categorias da tela inicial de Ajustes: a tela inicial só lista categorias
+// (e o bloco Sobre); toda opção mora dentro de uma delas.
+export const CONFIG_CATEGORIES = [
+{ id: "appearance", title: "Aparência", desc: "Tema do app.", icon: paletteIcon },
+{ id: "map", title: "Mapa e navegação", desc: "Raio do radar, rotação e tema do mapa.", icon: locIcon },
+{ id: "updates", title: "Atualizações", desc: "Verificar versão nova e avisos de atualização.", icon: updateIcon },
+];
+
 export function renderConfigScreen(){
 destroyLeafletMap();
 state.view = "config";
 updateHeaderAndNav("config");
 el("subtitle").textContent = "Ajustes do Radar";
+const rows = CONFIG_CATEGORIES.map(c => `
+<div class="settingsRow link" onclick="navTo('cfg-${c.id}')">
+<div class="settingsIcon">${c.icon}</div>
+<div class="rowBody">
+<div class="rowTitle">${c.title}</div>
+<div class="rowDesc">${c.desc}</div>
+</div>
+<div class="chev">›</div>
+</div>`).join("");
+render(`
+<section>
+<div class="settingsTitle">Ajustes</div>
+<div class="sectionLabel">Geral</div>
+<div class="settingsGroup">${rows}
+</div>
+<div class="sectionLabel">Sobre</div>
+<div class="settingsGroup">
+<div class="settingsRow link" onclick="navTo('about')">
+<div class="settingsIcon">${shieldIcon}</div>
+<div class="rowBody">
+<div class="rowTitle">Sobre o BusBus</div>
+<div class="rowDesc">v${APP_VERSION} · código-fonte, licenças e informações legais.</div>
+</div>
+<div class="chev">›</div>
+</div>
+</div>
+</section>
+`);
+}
+
+// Subtela de uma categoria (abre a partir da tela inicial de Ajustes, com
+// botão voltar). id: "appearance" | "map" | "updates".
+export function renderConfigCategory(id){
+const cat = CONFIG_CATEGORIES.find(c => c.id === id);
+if(!cat){ renderConfigScreen(); return; }
+destroyLeafletMap();
+state.view = "configCat";
+state.configCategory = id;
+updateHeaderAndNav("configCat");
+el("subtitle").textContent = cat.title;
+
 const radioBtns = ALLOWED_RADII.map(r => `
 <button class="radioBtn ${state.radarRadius === r ? 'selected' : ''}" onclick="setRadius(${r})">
 ${r >= 1000 ? (r/1000)+' km' : r+' m'}
@@ -60,11 +114,8 @@ const mapThemeOptions = [
 const mapThemeBtns = mapThemeOptions.map(t => `
 <button class="radioBtn ${state.mapTheme === t.id ? 'selected' : ''}" onclick="setMapTheme('${t.id}')">${t.label}</button>
 `).join("");
-render(`
-<section>
-<div class="settingsTitle">Ajustes</div>
-<div class="sectionLabel">Aparência</div>
-<div class="settingsGroup">
+const groups = {
+appearance: `<div class="settingsGroup">
 <div class="settingsRow">
 <div class="settingsIcon">${paletteIcon}</div>
 <div class="rowBody">
@@ -74,8 +125,8 @@ render(`
 </div>
 </div>
 </div>
-<div class="sectionLabel">Mapa e navegação</div>
-<div class="settingsGroup">
+`,
+map: `<div class="settingsGroup">
 <div class="settingsRow">
 <div class="settingsIcon">${locIcon}</div>
 <div class="rowBody">
@@ -107,8 +158,8 @@ Ativar rotação do mapa (padrão: desligado)
 </div>
 </div>
 </div>
-<div class="sectionLabel">Atualizações</div>
-<div class="settingsGroup">
+`,
+updates: `<div class="settingsGroup">
 <div class="settingsRow link" onclick="checkForUpdate()">
 <div class="settingsIcon">${updateIcon}</div>
 <div class="rowBody">
@@ -127,23 +178,24 @@ ${IS_NATIVE ? `
 <div class="chev">›</div>
 </div>` : ``}
 </div>
-<div class="sectionLabel">Sobre</div>
-<div class="settingsGroup">
-<div class="settingsRow link" onclick="navTo('about')">
-<div class="settingsIcon">${shieldIcon}</div>
-<div class="rowBody">
-<div class="rowTitle">Sobre o BusBus</div>
-<div class="rowDesc">Versão, código-fonte, licenças e informações legais.</div>
-</div>
-<div class="chev">›</div>
-</div>
-</div>
+`,
+};
+render(`
+<section>
+<div class="settingsTitle">${cat.title}</div>
+${groups[id]}
 </section>
 `);
 }
 
-// Tela "Sobre": abre a partir dos Ajustes (navTo('about')), com botão voltar.
+// Redesenha o que estiver aberto em Ajustes (tela inicial ou categoria).
+function rerenderConfig(){
+if(state.view === "configCat") renderConfigCategory(state.configCategory);
+else renderConfigScreen();
+}
+
 export function renderAboutScreen(){
+const devPhoto = storedDeveloperPhoto();
 destroyLeafletMap();
 state.view = "about";
 updateHeaderAndNav("about");
@@ -153,16 +205,16 @@ render(`
 <div class="aboutHero">
 <img class="aboutHeroIcon" src="./icon-192.png" alt="" onerror="this.style.display='none'">
 <div class="aboutHeroName">BusBus</div>
-<div class="aboutBadges"><span class="aboutBadge">v${APP_VERSION}</span><span class="aboutBadge">${IS_NATIVE ? "Android" : "Site"}</span></div>
+<div class="aboutBadges"><span class="aboutBadge">v${APP_VERSION}</span><span class="aboutBadge">${BUILD_TYPE}</span></div>
 <div class="aboutHeroDesc">Rastreamento de ônibus em tempo real para Belém. Gratuito, sem anúncios e sem conta. Feito no Brasil, com auxílio de IA, sob direção e revisão do autor.</div>
 </div>
 <div class="sectionLabel">Desenvolvedor</div>
 <div class="settingsGroup">
 <div class="settingsRow link" onclick="window.open('${GITHUB_PROFILE_URL}', '_blank')">
-<div class="settingsIcon">${heartIcon}</div>
+<div class="settingsIcon devPhotoBox">${devPhoto ? `<img id="devPhoto" class="devPhoto" src="${devPhoto}" alt="">` : `<img id="devPhoto" class="devPhoto" alt="" hidden>${heartIcon}`}</div>
 <div class="rowBody">
 <div class="rowTitle">rilclesaraiva</div>
-<div class="rowDesc">Feito no Brasil · github.com/rilclesaraiva</div>
+<div class="rowDesc">Brasil · github.com/rilclesaraiva</div>
 </div>
 <div class="chev">›</div>
 </div>
@@ -233,6 +285,13 @@ render(`
 </div>
 </section>
 `);
+refreshDeveloperPhoto(src => {
+const img = el("devPhoto");
+if(!img) return;
+img.src = src; img.hidden = false;
+const svg = img.parentElement && img.parentElement.querySelector("svg");
+if(svg) svg.style.display = "none";
+});
 }
 
 // Diálogo "Avisos de atualização" (Sobre → Atualizações).
@@ -261,7 +320,7 @@ export function setRadius(r){
 if(!ALLOWED_RADII.includes(r)) return;
 state.radarRadius = r;
 try{ localStorage.setItem("busbus_radar_radius", String(r)); }catch(e){}
-renderConfigScreen();
+rerenderConfig();
 if(state.coord) fetchStopsSilent(); // atualiza a busca de paradas já com o novo raio
 }
 
@@ -269,13 +328,13 @@ export function setTheme(theme){
 state.theme = theme;
 applyTheme(theme);
 try{ localStorage.setItem("busbus_theme", theme); }catch(e){}
-renderConfigScreen();
+rerenderConfig();
 }
 
 export function setMapTheme(theme){
 state.mapTheme = theme;
 try{ localStorage.setItem("busbus_map_theme", theme); }catch(e){}
-renderConfigScreen();
+rerenderConfig();
 // Se o mapa da tela de paradas já estiver aberto, recarrega ele agora com
 // o visual novo. Os outros mapas (linha em tempo real, planejar rota)
 // pegam o tema atualizado da próxima vez que forem abertos — refazê-los na

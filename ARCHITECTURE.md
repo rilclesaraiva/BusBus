@@ -28,7 +28,8 @@ Projeto existente: os módulos são planos, em `src/modules/`, com a entrada em 
 | `search.js` | Busca e histórico |
 | `trip-planner.js` | Planejador de rota |
 | `itinerarios.js` | Dados oficiais de itinerário por linha |
-| `settings.js` | Ajustes, tela Sobre, modais e licenças |
+| `settings.js` | Ajustes (categorias e subtelas), tela Sobre e modais |
+| `developer.js` | Foto do desenvolvedor na tela Sobre (cache semanal, ETag) |
 | `updates.js` | Aviso de atualização do app Android (painel, Release, ETag) |
 | `messages.js` | Mensagens do sistema e o ponto de aviso no sino |
 | `native.js` | Integrações com o Capacitor (barra de status, botão voltar, retorno ao app) |

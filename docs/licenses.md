@@ -26,7 +26,7 @@ Código aberto sob a **GNU General Public License v3.0** (GPL-3.0): livre para u
 - **[Photon (Komoot)](https://photon.komoot.io)**: sugestões de endereço enquanto você digita, com dados do OpenStreetMap (ODbL).
 - **[Open-Meteo](https://open-meteo.com)**: previsão do tempo, usada no widget de clima. Licença CC BY 4.0.
 - **[ipapi.co](https://ipapi.co)**: estimativa de localização aproximada por IP, usada só quando o GPS falha ou é negado.
-- **[GitHub](https://github.com)**: consulta pública à última Release, usada pelo aviso de atualização do app Android.
+- **[GitHub](https://github.com)**: consulta pública à última Release, usada pelo aviso de atualização do app Android e a foto do desenvolvedor na tela Sobre.
 - **[Cloudflare Workers](https://workers.cloudflare.com)**: hospeda o proxy próprio do BusBus, que repassa as consultas ao serviço de dados de transporte.
 
 ## Dados de transporte

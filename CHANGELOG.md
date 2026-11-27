@@ -15,6 +15,8 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 ### Alterado
 
+- **Tela inicial de Ajustes só com categorias** (Aparência, Mapa e navegação, Atualizações) e o bloco "Sobre o BusBus"; cada categoria abre numa subtela com botão voltar. Nada mudou nas opções em si.
+- **Sobre**: o Desenvolvedor ganhou a foto do perfil do GitHub e o país (Brasil). A foto guardada aparece na hora; o GitHub é consultado no máximo uma vez por semana, com ETag, e, sem foto guardada, uma nova tentativa vem em 10 minutos. A etiqueta de plataforma ("Android"/"Site") virou o tipo de build (RELEASE/DEBUG). A política de privacidade foi atualizada (consulta ao perfil e à foto).
 - **"Licenças e atribuições" agora abre no navegador** (`docs/licenses.md`), no bloco Legal da tela Sobre, junto com Privacidade e Termos. O modal de dentro do app saiu, e com ele a consulta de ícones ao serviço do Google; a política de privacidade foi atualizada (sem a linha do Google) e a captura de tela do modal saiu do README.
 - **CI atualizado ao modelo do documento de 20/11/2026**: `setup-java@v6`, `upload-artifact@v7` (com erro se não houver arquivo), `action-gh-release@v3`, checagem da tag por `git ls-remote` e comparação literal do número da versão no CHANGELOG.
 - **`-dontobfuscate` virou a primeira linha de `proguard-rules.pro`**, como manda o documento (sem mudar o comportamento do R8).

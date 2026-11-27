@@ -22,8 +22,8 @@ BusBus — rastreamento de ônibus em tempo real para Belém (PA), publicado com
 - Release: automático pelo CI quando a versão é nova e tem seção no CHANGELOG (ver Release) → `busbus_v{versão}.apk` na Release do GitHub
 - Pacote Android: `com.busbus.app`, fixo · R8 ligado sem ofuscação (`minifyEnabled true` + `shrinkResources true` + `-dontobfuscate`, regras do Capacitor em `proguard-rules.pro`), nunca desligar; aguardando vistoria no aparelho
 - Ícone: `public/icon-*.png` e `android/app/src/main/res/mipmap-*`; só muda se o mantenedor pedir
-- Ajustes: lista de grupos (Aparência, mapa, Atualizações…) e, no fim, "Sobre o BusBus". Sobre: ícone, versão e plataforma, descrição, Desenvolvedor, Projeto (código-fonte, novidades, issues), Legal (privacidade, termos, licenças; abrem no navegador, o app não tem telas com esses textos) e o convite de apoio (só leva ao repo).
-- Atualizações: sim, via Releases públicas (só no app Android; o site já é sempre a última versão). Consulta ao abrir e no máximo a cada 10 min ao voltar, com ETag; "Agora não" só na sessão; sino adia 1 semana / 1 mês ou pula a versão. No fim dos Ajustes: "Verificar atualizações" e "Avisos de atualização" (painel de baixo).
+- Ajustes: a tela inicial só lista categorias (Aparência, Mapa e navegação, Atualizações), cada uma numa subtela com botão voltar, e o bloco "Sobre o BusBus"; toda opção mora numa categoria, se nenhuma servir, perguntar. Sobre: ícone, versão e tipo de build (RELEASE/DEBUG, do build do Vite), descrição, Desenvolvedor (foto do GitHub com cache semanal e ETag, país), Projeto (código-fonte, novidades, issues), Legal (privacidade, termos, licenças; abrem no navegador, o app não tem telas com esses textos) e o convite de apoio (só leva ao repo).
+- Atualizações: sim, via Releases públicas (só no app Android; o site já é sempre a última versão). Consulta ao abrir e no máximo a cada 10 min ao voltar, com ETag; "Agora não" só na sessão; sino adia 1 semana / 1 mês ou pula a versão. Na categoria Atualizações: "Verificar atualizações" e "Avisos de atualização" (painel de baixo).
 
 ## Arquitetura
 Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o mapa dos módulos em `src/modules/`.
@@ -104,7 +104,7 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
 - Linhas que o sistema de dados de Belém não liga à parada (ex.: Sideral na Gama Abreu) não aparecem na parada nem no Vem Busão (2026-11-09): é falha da fonte; o BusBus mostra o que a fonte devolve.
-- Atualizações ficam no fim dos Ajustes, não numa categoria "Sistema" (2026-11-27): o BusBus não tem essa categoria.
+- Atualizações ficam numa categoria própria dos Ajustes, "Atualizações", não dentro de "Sistema" (2026-11-27): o BusBus não tem essa categoria.
 - Textos do app no código, em português, sem arquivos de idioma (2026-11-27): público regional, só português; refatorar só com pedido.
 - R8 com `proguard-android.txt` (só encolhe), não `-optimize` (2026-11-27): o Capacitor usa reflexão e o R8 ainda não foi vistoriado no aparelho.
 
@@ -114,7 +114,7 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 - Modal de licenças dentro do app (2026-11-27): licenças abrem no navegador, em `docs/licenses.md`.
 
 ## Contexto atual
-- Foco: alinhamento à versão de 20/11/2026 do documento de estrutura (feito em `[Unreleased]`, sem versão nova; a próxima versão só com "confirmo release vX.Y.Z"; pelo `[Unreleased]` atual seria MINOR).
+- Foco: alinhamento à versão de 20/11/2026 do documento de estrutura (feito em `[Unreleased]`, sem versão nova; a foto do desenvolvedor fica no armazenamento do app e entra no backup do Android, o que o documento pede para evitar: sem solução simples, aceito; a próxima versão só com "confirmo release vX.Y.Z"; pelo `[Unreleased]` atual seria MINOR).
 - Ida à Play Store: pausada por tempo indeterminado (talvez cancelada). Existe app criado no Play Console, sem ficha completa.
 - Pendências do documento: vistoria do R8 no aparelho (CI só prova que compila). AAB fora do escopo enquanto a Play estiver pausada.
 - Problemas conhecidos: nenhum registrado.
