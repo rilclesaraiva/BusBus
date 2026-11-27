@@ -4,6 +4,7 @@
 
 import { state, ALLOWED_RADII, applyTheme, APP_VERSION } from "./state.js";
 import { el, render, isOfflineError } from "./utils.js";
+import { enhanceClickables } from "./a11y.js";
 import { updateHeaderAndNav } from "./nav.js";
 import {
   paletteIcon, locIcon, rotateSettingIcon, mapThemeIcon, githubIcon,
@@ -479,9 +480,12 @@ lockBodyScroll();
 const ov = document.createElement("div");
 ov.className = "modalOverlay";
 ov.id = "activeModal";
+ov.setAttribute("role", "dialog");
+ov.setAttribute("aria-modal", "true");
 ov.onclick = (e) => { if(e.target === ov) closeModal(); };
 ov.innerHTML = `<div class="modalCard">${innerHTML}</div>`;
 document.body.appendChild(ov);
+enhanceClickables(ov);
 }
 
 export function closeModal(){

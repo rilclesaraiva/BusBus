@@ -172,11 +172,13 @@ backBtn.classList.add("show");
 bottomNav.classList.add("hidden");
 }
 if(bellBtn) bellBtn.classList.toggle("show", viewName === "stops");
-document.querySelectorAll(".navBtn").forEach(btn => btn.classList.remove("active"));
+document.querySelectorAll(".navBtn").forEach(btn => { btn.classList.remove("active"); btn.removeAttribute("aria-current"); });
 if(viewName === 'search') el("btnNavSearch").classList.add("active");
 if(viewName === 'stops' || viewName === 'lines' || viewName === 'map') el("btnNavHome").classList.add("active");
 if(viewName === 'config') el("btnNavConfig").classList.add("active");
 if(viewName === 'route') el("btnNavRoute").classList.add("active");
+const activeNav = document.querySelector(".navBtn.active");
+if(activeNav) activeNav.setAttribute("aria-current", "page");
 }
 
 export function goBack(){

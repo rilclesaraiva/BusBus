@@ -379,3 +379,10 @@ color:#e2e8f0;line-height:1.4;}
 .noticeOpts{display:flex;flex-direction:column;gap:8px;}
 .noticeOpts button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left;}
 .noticeOpts button.cancel{text-align:center;color:var(--ink-soft);}
+
+/* Quem pediu menos movimento no sistema não vê animações nem rolagem suave. */
+@media (prefers-reduced-motion: reduce){
+*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+.spinner{animation:none;border-top-color:var(--line);border-right-color:var(--primary);}
+}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}

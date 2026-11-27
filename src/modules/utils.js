@@ -2,6 +2,7 @@
 // Copyright (C) 2026 rilclesaraiva — licenciado sob GNU GPLv3.
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
+import { enhanceClickables, prefersReducedMotion } from "./a11y.js";
 
 export const el = s => document.getElementById(s);
 
@@ -44,7 +45,7 @@ const hrs = Math.floor(mins / 60);
 return `há ${hrs} h`;
 }
 
-export function render(html){ screens.innerHTML = html; }
+export function render(html){ screens.innerHTML = html; enhanceClickables(screens); }
 
 // "retry": função a rodar quando a pessoa toca em "Tentar de novo". Fica guardada
 // aqui (só a última) porque o botão é HTML com onclick e não carrega closures.
@@ -55,7 +56,7 @@ export function statusHTML(msg, loading, err, retry){
 if(!msg) return "";
 let btn = "";
 if(retry){ retryFn = retry; btn = `<button type="button" class="retryBtn" onclick="retryLast()">Tentar de novo</button>`; }
-return `<div class="status ${err?'err':''}">${loading?'<div class="spinner"></div>':''}<span>${msg}</span>${btn}</div>`;
+return `<div class="status ${err?'err':''}" role="${err?'alert':'status'}">${loading?'<div class="spinner"></div>':''}<span>${msg}</span>${btn}</div>`;
 }
 
 // Esqueleto de carregamento pra dentro de um #mapContainer vazio, enquanto a
@@ -132,6 +133,7 @@ return isOfflineError(e) ? OFFLINE_MSG : errMsg(e);
 export function scrollToTopFast(duration = 220){
 const startY = window.scrollY || window.pageYOffset || 0;
 if(startY <= 0) return;
+if(prefersReducedMotion()){ window.scrollTo(0, 0); return; }
 const startTime = performance.now();
 function step(now){
 const t = Math.min(1, (now - startTime) / duration);

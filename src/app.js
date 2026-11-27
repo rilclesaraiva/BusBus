@@ -70,6 +70,7 @@ setupNativeIntegrations();
 
 // Campo de busca perde o foco ao tocar fora ou quando o teclado fecha.
 initSearchFocus();
+initKeyboardActivation();
 installDiagHooks(); // DIAG-TEMP
 
 // Checagem automática de atualização (só no Android nativo — ver IS_NATIVE
@@ -135,6 +136,7 @@ import {
 import { saveRotationEnabled } from "./modules/state.js";
 import { retryLast } from "./modules/utils.js";
 import { installDiagHooks } from "./modules/diag-log.js"; // DIAG-TEMP
+import { initKeyboardActivation } from "./modules/a11y.js";
 import { initSearchFocus } from "./modules/search-focus.js";
 
 Object.assign(window, {

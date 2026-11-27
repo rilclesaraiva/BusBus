@@ -6,6 +6,7 @@ import L from "leaflet";
 import { state } from "./state.js";
 import { effectiveMapIsDark, routeLineColor } from "./state.js";
 import { el } from "./utils.js";
+import { prefersReducedMotion } from "./a11y.js";
 import { metersBetween } from "./utils.js";
 // Importação circular de propósito: o marcador de uma parada, desenhado
 // aqui no mapa, precisa abrir a tela de linhas daquela parada ao ser
@@ -70,7 +71,7 @@ const keepPrevView = state.lastMapView && (Date.now() - state.lastMapInteraction
 const center = keepPrevView ? state.lastMapView.center : defaultCenter;
 const zoom = keepPrevView ? state.lastMapView.zoom : 16;
 leafletMap = L.map('mapContainer', {
-zoomControl: false, attributionControl: false, rotate: state.rotationEnabled, rotateControl: false,
+zoomControl: false, attributionControl: false, zoomAnimation: !prefersReducedMotion(), fadeAnimation: !prefersReducedMotion(), markerZoomAnimation: !prefersReducedMotion(), rotate: state.rotationEnabled, rotateControl: false,
 touchRotate: state.rotationEnabled, bearing: keepPrevView ? (state.lastMapView.bearing || 0) : 0
 }).setView(center, zoom);
 addBaseMapLayers(leafletMap);
@@ -246,7 +247,7 @@ const mapEl = el("mapContainer");
 if(!mapEl) return;
 resetBusFit();
 leafletMap = L.map('mapContainer', {
-zoomControl: false, attributionControl: false, rotate: state.rotationEnabled, rotateControl: false,
+zoomControl: false, attributionControl: false, zoomAnimation: !prefersReducedMotion(), fadeAnimation: !prefersReducedMotion(), markerZoomAnimation: !prefersReducedMotion(), rotate: state.rotationEnabled, rotateControl: false,
 touchRotate: state.rotationEnabled, bearing: 0
 });
 addBaseMapLayers(leafletMap);
