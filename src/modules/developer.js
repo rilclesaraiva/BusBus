@@ -7,6 +7,8 @@
 // não baixa a imagem de novo). Sem foto guardada e com falha, tenta de novo
 // em 10 minutos. A foto é só cache: se sumir, volta sozinha na próxima consulta.
 
+import { fetchWithTimeout } from "./utils.js";
+
 export const DEV_USER = "rilclesaraiva";
 const USER_API = `https://api.github.com/users/${DEV_USER}`;
 const K_PHOTO = "busbus_dev_photo";
@@ -46,7 +48,7 @@ export async function refreshDeveloperPhoto(onPhoto){
     const headers = { Accept: "application/vnd.github+json" };
     const etag = lsGet(K_ETAG);
     if(etag && has) headers["If-None-Match"] = etag;
-    const res = await fetch(USER_API, { headers });
+    const res = await fetchWithTimeout(USER_API, { headers });
     if(res.status === 304){ lsSet(K_CHECKED, String(Date.now())); return; }
     if(!res.ok) throw new Error("HTTP " + res.status);
     const user = await res.json();
@@ -55,7 +57,7 @@ export async function refreshDeveloperPhoto(onPhoto){
     const sized = url + (url.includes("?") ? "&" : "?") + "s=160";
     let src = sized;
     try{
-      const img = await fetch(sized);
+      const img = await fetchWithTimeout(sized);
       if(img.ok) src = await blobToDataUrl(await img.blob());
     }catch(e){ /* sem CORS na imagem: mostra direto, sem guardar */ }
     if(src.startsWith("data:")){

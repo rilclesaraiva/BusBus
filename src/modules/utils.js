@@ -78,6 +78,38 @@ const msg = (e && e.message) || "";
 return e instanceof TypeError && /fetch|network/i.test(msg);
 }
 
+// Tempo máximo de uma consulta à rede. Sem limite, uma rede ruim deixava a
+// tela "carregando" pra sempre (o fetch do navegador não tem tempo limite).
+export const FETCH_TIMEOUT_MS = 10000;
+export const TIMEOUT_MSG = "A conexão demorou demais. Tente de novo.";
+
+// Roda fn(signal) e aborta se passar de ms. O limite vale pra função toda,
+// inclusive pra ler o corpo da resposta. Estourou: lança um erro de nome
+// "TimeoutError" (que isOfflineError não confunde com falta de internet).
+export async function withTimeout(fn, ms = FETCH_TIMEOUT_MS){
+const ctrl = new AbortController();
+const timer = setTimeout(() => ctrl.abort(), ms);
+try{
+return await fn(ctrl.signal);
+}catch(e){
+if(ctrl.signal.aborted){
+const t = new Error(TIMEOUT_MSG);
+t.name = "TimeoutError";
+throw t;
+}
+throw e;
+}finally{
+clearTimeout(timer);
+}
+}
+
+// fetch() com tempo limite (cobre até a chegada dos cabeçalhos).
+export function fetchWithTimeout(url, options = {}, ms = FETCH_TIMEOUT_MS){
+return withTimeout(signal => fetch(url, { ...options, signal }), ms);
+}
+
+export function isTimeoutError(e){ return !!e && e.name === "TimeoutError"; }
+
 export function friendlyErrMsg(e){
 return isOfflineError(e) ? OFFLINE_MSG : errMsg(e);
 }

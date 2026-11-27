@@ -28,6 +28,9 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 - **"Verificar atualizações" e "Avisos de atualização" saíram de Sobre e foram pro fim da lista de Ajustes**, no grupo "Atualizações", logo acima de "Sobre".
 - **O proxy (Worker) só repassa os endereços que o app usa** (linhas, paradas, previsões, itinerários, paradas próximas), com números e coordenadas validados; qualquer outro caminho dá 404 e query extra é descartada. Antes ele repassava qualquer caminho à API de origem. **Precisa de deploy manual do Worker pra valer.**
+### Corrigido
+
+- **Telas não ficam mais "carregando" pra sempre com rede ruim**: toda consulta à rede (dados de ônibus, busca de endereço, clima, localização aproximada, atualização e foto do desenvolvedor) agora tem tempo limite de 10 segundos e mostra "A conexão demorou demais. Tente de novo." em vez de esperar sem fim.
 
 ## [1.8.0] — 2026-11-06
 

@@ -3,7 +3,7 @@
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
 import { state } from "./state.js";
-import { metersBetween } from "./utils.js";
+import { metersBetween, fetchWithTimeout } from "./utils.js";
 import { updateMapUserPosition } from "./map.js";
 import { fetchStopsSilent, fetchWeather } from "./stops.js";
 
@@ -69,7 +69,7 @@ return;
 }
 } catch(e){}
 try {
-const res = await fetch("https://ipapi.co/json/");
+const res = await fetchWithTimeout("https://ipapi.co/json/");
 const ipData = await res.json();
 if(ipData && ipData.latitude && ipData.longitude){
 setAndSaveCoord(ipData.latitude, ipData.longitude, "Aproximado (IP)");

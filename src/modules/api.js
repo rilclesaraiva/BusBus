@@ -3,13 +3,16 @@
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
 import { state, CITY, BASE } from "./state.js";
-import { pick, metersBetween } from "./utils.js";
+import { pick, metersBetween, fetchWithTimeout, withTimeout } from "./utils.js";
 
 export async function api(path){
 const url = `${BASE}${path}`;
-const res = await fetch(url);
+// O tempo limite cobre a resposta inteira (cabeçalhos e corpo).
+return withTimeout(async signal => {
+const res = await fetchWithTimeout(url, { signal });
 if(!res.ok) throw new Error(`HTTP ${res.status}`);
 return res.json();
+});
 }
 
 export let departureCache = {};
@@ -53,7 +56,7 @@ return allPointsCache;
 
 export async function nominatimReverse(lat, lng){
 try{
-const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1`);
+const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1`);
 if(!res.ok) return null;
 const data = await res.json();
 const a = data.address || {};
@@ -74,7 +77,7 @@ const BELEM_CENTER = { lat: -1.4558, lng: -48.4902 };
 // achei nada", e tenta o Nominatim antes de desistir de verdade.
 async function searchPhoton(q){
 const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${BELEM_CENTER.lat}&lon=${BELEM_CENTER.lng}&zoom=13&limit=10&lang=pt`;
-const res = await fetch(url);
+const res = await fetchWithTimeout(url);
 if(!res.ok) throw new Error(`Photon respondeu HTTP ${res.status}`);
 const data = await res.json();
 const feats = Array.isArray(data.features) ? data.features : [];
@@ -98,7 +101,7 @@ return { lat, lng, label };
 // quando o Photon estiver fora do ar ou bloqueado nessa rede.
 async function searchNominatim(q){
 const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&viewbox=-48.62,-1.15,-48.30,-1.55&bounded=1&limit=6`;
-const res = await fetch(url);
+const res = await fetchWithTimeout(url);
 if(!res.ok) throw new Error(`Nominatim respondeu HTTP ${res.status}`);
 const data = await res.json();
 return (Array.isArray(data) ? data : []).map(d => ({ lat: parseFloat(d.lat), lng: parseFloat(d.lon), label: d.display_name }));

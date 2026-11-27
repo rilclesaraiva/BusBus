@@ -4,7 +4,7 @@
 
 import L from "leaflet";
 import { state, CITY, isFavorite } from "./state.js";
-import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG } from "./utils.js";
+import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout } from "./utils.js";
 import { api } from "./api.js";
 import { pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon } from "./icons.js";
 import { getDepartureSchedule, fetchScheduledLinesAtStop } from "./api.js";
@@ -38,7 +38,7 @@ return "🌡️";
 export async function fetchWeather(lat, lng){
 try{
 const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,weather_code,precipitation&timezone=auto`;
-const res = await fetch(url);
+const res = await fetchWithTimeout(url);
 if(!res.ok) return;
 const data = await res.json();
 const c = data && data.current;

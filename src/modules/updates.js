@@ -16,7 +16,7 @@
 // de a pessoa responder, o aviso não volta na mesma sessão. Só no app
 // Android: no site/PWA a atualização já é automática.
 import { APP_VERSION } from "./state.js";
-import { el } from "./utils.js";
+import { el, fetchWithTimeout } from "./utils.js";
 import { closeModal } from "./settings.js";
 import { verifiedIcon, bellOffIcon } from "./icons.js";
 
@@ -146,11 +146,11 @@ async function fetchLatest(){
   const cached = readLatest();
   let res;
   try{
-    res = await fetch(RELEASES_API_URL, etag && cached ? { headers: { "If-None-Match": etag } } : undefined);
+    res = await fetchWithTimeout(RELEASES_API_URL, etag && cached ? { headers: { "If-None-Match": etag } } : undefined);
   }catch(e){
     // Se o cabeçalho extra for barrado, tenta de novo sem ele.
     if(!(etag && cached)) throw e;
-    res = await fetch(RELEASES_API_URL);
+    res = await fetchWithTimeout(RELEASES_API_URL);
   }
   if(res.status === 304 && cached){
     set(K.checkedAt, String(Date.now()));
