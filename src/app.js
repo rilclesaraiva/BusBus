@@ -129,6 +129,7 @@ import {
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate, initUpdates,
 } from "./modules/updates.js";
 import { saveRotationEnabled } from "./modules/state.js";
+import { retryLast } from "./modules/utils.js";
 
 Object.assign(window, {
   // "state" precisa estar aqui: o botão "Ver ruas desta linha" (stops.js)
@@ -143,7 +144,7 @@ Object.assign(window, {
   searchSelectStop, searchSelectLine, handleSearchInputFocus,
   selectStop, selectLine, openFavoriteStop, focusStopOnMap, toggleFavorite,
   recenterMap, resetOrientation, toggleFollowBus, openLegLive, showRouteStreetsModal,
-  toggleWeatherDetail,
+  toggleWeatherDetail, retryLast,
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
   resetTripMapOrientation,
   setRadius, saveRotationEnabled, setTheme, setMapTheme, openNoticesDialog, setNotices,

@@ -46,9 +46,16 @@ return `há ${hrs} h`;
 
 export function render(html){ screens.innerHTML = html; }
 
-export function statusHTML(msg, loading, err){
+// "retry": função a rodar quando a pessoa toca em "Tentar de novo". Fica guardada
+// aqui (só a última) porque o botão é HTML com onclick e não carrega closures.
+let retryFn = null;
+export function retryLast(){ const f = retryFn; if(f) f(); }
+
+export function statusHTML(msg, loading, err, retry){
 if(!msg) return "";
-return `<div class="status ${err?'err':''}">${loading?'<div class="spinner"></div>':''}${msg}</div>`;
+let btn = "";
+if(retry){ retryFn = retry; btn = `<button type="button" class="retryBtn" onclick="retryLast()">Tentar de novo</button>`; }
+return `<div class="status ${err?'err':''}">${loading?'<div class="spinner"></div>':''}<span>${msg}</span>${btn}</div>`;
 }
 
 // Esqueleto de carregamento pra dentro de um #mapContainer vazio, enquanto a

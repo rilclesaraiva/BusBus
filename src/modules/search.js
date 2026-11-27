@@ -3,7 +3,7 @@
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
 import { state } from "./state.js";
-import { el, jsStr, statusHTML, normalize, render, mapLoadingHTML } from "./utils.js";
+import { el, jsStr, friendlyErrMsg, statusHTML, normalize, render, mapLoadingHTML } from "./utils.js";
 import { pinIcon } from "./icons.js";
 import { ensureAllPoints, ensureAllLines, api } from "./api.js";
 import { CITY } from "./state.js";
@@ -184,7 +184,7 @@ resEl.innerHTML = matches.length ? matches.map(p => `
 <div class="stopCard" onclick="searchSelectStop(${p.id}, ${p.lat}, ${p.lng}, '${p.name.replace(/'/g,"\\'")}')">
 <div class="stopIcon">${pinIcon}</div>
 <div class="stopInfo"><div class="name">${p.name}</div><div class="meta">toque para ver as linhas</div></div>
-</div>`).join("") : `<div class="empty">Nenhuma parada com esse nome.</div>`;
+</div>`).join("") : `<div class="empty">Nenhuma parada com esse nome. Confira a escrita ou tente só parte do nome (ex.: o nome da rua).</div>`;
 }
 
 export async function runLineSearch(q, resEl){
@@ -196,7 +196,7 @@ resEl.innerHTML = matches.length ? matches.map(l => `
 <div class="badge">${l.numero || "—"}</div>
 <div class="dest">${l.name}</div>
 ${l.trajetos[0] ? `<button class="infoBtn" onclick="event.stopPropagation();showRouteStreetsModal(${l.id}, ${l.trajetos[0].id}, null, ${jsStr(l.numero)})" title="Ver ruas desta linha">i</button>` : ""}
-</div>`).join("") : `<div class="empty">Nenhuma linha encontrada.</div>`;
+</div>`).join("") : `<div class="empty">Nenhuma linha encontrada. Tente o número da linha ou parte do nome do bairro.</div>`;
 }
 
 export async function searchSelectStop(id, lat, lng, name){
@@ -254,7 +254,7 @@ if(myToken !== navToken) return;
 startPolling();
 }catch(e){
 if(myToken !== navToken) return;
-render(`${statusHTML("Não consegui carregar essa linha: "+e.message, false, true)}`);
+render(`${statusHTML("Não consegui carregar essa linha: " + friendlyErrMsg(e), false, true, () => searchSelectLine(lineId))}`);
 }
 }
 

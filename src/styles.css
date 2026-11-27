@@ -160,6 +160,10 @@ background:var(--bg);padding:2px 6px;border-radius:6px;border:1px solid var(--li
 .empty{text-align:center;padding:30px 20px;color:var(--ink-soft);font-size:13.5px;}
 .status{margin:0 20px 10px;font-size:12.5px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;}
 .status.err{color:var(--now);}
+.status{flex-wrap:wrap;}
+.retryBtn{border:1px solid var(--line);background:var(--card,#fff);color:var(--primary);font:inherit;font-weight:600;
+padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px;}
+.retryBtn:active{opacity:.7;}
 .spinner{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--primary);
 border-radius:50%;animation:spin .7s linear infinite;flex:none;}
 @keyframes spin{to{transform:rotate(360deg)}}

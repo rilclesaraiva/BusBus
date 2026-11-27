@@ -12,6 +12,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 - **`docs/licenses.md`** (página "Licenças e atribuições" no GitHub Pages): a licença GPL-3.0 do BusBus, as bibliotecas incluídas no app e os serviços e dados de terceiros usados.
 - **Passo "Postar o erro no commit" no CI**: se o build falhar, o workflow comenta o erro no commit (a sessão da IA não consegue ler os logs do Actions).
+- Botão "Tentar de novo" nas telas de erro (paradas, linhas, rota, busca e planejador); mensagens de erro agora dizem quando foi falta de conexão ou demora.
 
 ### Alterado
 
@@ -28,6 +29,8 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 - **"Verificar atualizações" e "Avisos de atualização" saíram de Sobre e foram pro fim da lista de Ajustes**, no grupo "Atualizações", logo acima de "Sobre".
 - **O proxy (Worker) só repassa os endereços que o app usa** (linhas, paradas, previsões, itinerários, paradas próximas), com números e coordenadas validados; qualquer outro caminho dá 404 e query extra é descartada. Antes ele repassava qualquer caminho à API de origem. **Precisa de deploy manual do Worker pra valer.**
+- Textos de lista vazia (busca, paradas, linhas, ônibus) passam a dizer o que fazer em seguida.
+
 ### Corrigido
 
 - **Telas não ficam mais "carregando" pra sempre com rede ruim**: toda consulta à rede (dados de ônibus, busca de endereço, clima, localização aproximada, atualização e foto do desenvolvedor) agora tem tempo limite de 10 segundos e mostra "A conexão demorou demais. Tente de novo." em vez de esperar sem fim.

@@ -4,7 +4,7 @@
 
 import L from "leaflet";
 import { state, CITY, isFavorite } from "./state.js";
-import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout } from "./utils.js";
+import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout, friendlyErrMsg } from "./utils.js";
 import { api } from "./api.js";
 import { pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon } from "./icons.js";
 import { getDepartureSchedule, fetchScheduledLinesAtStop } from "./api.js";
@@ -149,7 +149,7 @@ renderStopsListOnly();
 console.error("[BusBus] erro ao buscar paradas:", e);
 const list = el("stopList");
 const msg = isOfflineError(e) ? OFFLINE_MSG : ("Erro ao buscar paradas: " + errMsg(e));
-if(list) list.innerHTML = renderFavoritesSection() + statusHTML(msg, false, true);
+if(list) list.innerHTML = renderFavoritesSection() + statusHTML(msg, false, true, () => fetchStopsSilent());
 }
 }
 
@@ -272,7 +272,7 @@ const html = state.stops.map(s => `
 listEl.innerHTML = `
 ${renderFavoritesSection()}
 <div class="sectionTitle">${state.stops.length} parada(s) próximas encontradas</div>
-${html || `<div class="empty">${pinIcon}<div>Nenhuma parada encontrada no raio. Ajuste nos Ajustes.</div></div>`}
+${html || `<div class="empty">${pinIcon}<div>Nenhuma parada encontrada por aqui. Aumente o raio em Ajustes › Mapa e navegação ou procure pela aba Pesquisar.</div></div>`}
 `;
 }
 
@@ -397,7 +397,7 @@ return true;
 }catch(e){
 if(myToken !== navToken) return false;
 if(silent){ console.error("[BusBus] auto-update de linhas falhou:", e); return false; }
-render(`${statusHTML("Erro ao buscar linhas: " + errMsg(e), false, true)}`);
+render(`${statusHTML("Erro ao buscar linhas: " + friendlyErrMsg(e), false, true, () => selectStop(id))}`);
 return false;
 }
 }
@@ -444,7 +444,7 @@ ${fav ? starIconFilled : starIconOutline}
 </button>
 </div>
 ${anyScheduled ? `<div style="font-size:12px;color:var(--ink-soft);margin-bottom:10px;">Nenhum ônibus com GPS ativo agora — mostrando a grade de linhas programadas pra essa parada. Toque numa linha pra ver o horário.</div>` : ""}
-${rows || `<div class="empty">Nenhuma linha cadastrada pra essa parada.</div>`}
+${rows || `<div class="empty">Nenhuma linha cadastrada pra essa parada. A fonte de dados não liga linhas a ela; tente outra parada próxima.</div>`}
 </section>
 `);
 }
@@ -479,7 +479,7 @@ if(myToken !== navToken) return; // checa de novo: outro await pode ter passado 
 startPolling();
 }catch(e){
 if(myToken !== navToken) return;
-render(`${statusHTML("Erro ao carregar a rota", false, true)}`);
+render(`${statusHTML("Erro ao carregar a rota: " + friendlyErrMsg(e), false, true, () => selectLine(i))}`);
 }
 }
 
@@ -665,7 +665,7 @@ secEl.innerHTML = `
 <div class="sectionTitle">Veículos nesta linha</div>
 <button class="infoBtn" onclick="showRouteStreetsModal(state.lineSel.busServiceId, state.lineSel.patternId, state.route, state.lineSel.number)" title="Ver ruas desta linha">i</button>
 </div>
-<div class="empty" style="padding:24px 20px 10px;">Nenhum ônibus ativo com GPS nesta linha no momento.</div>
+<div class="empty" style="padding:24px 20px 10px;">Nenhum ônibus ativo com GPS nesta linha no momento. A lista atualiza sozinha quando algum começar a circular.</div>
 <div class="sectionTitle">Horário programado</div>
 <div id="scheduleArea">${statusHTML("Buscando horários…", true)}</div>
 `;

@@ -661,6 +661,6 @@ if(myToken !== navToken) return;
 startPolling();
 }catch(e){
 if(myToken !== navToken) return;
-render(`${statusHTML("Erro ao carregar essa linha: "+e.message, false, true)}`);
+render(`${statusHTML("Erro ao carregar essa linha: " + friendlyErrMsg(e), false, true, () => openLegLive(stopId, stopLat, stopLng, stopName, busServiceId, patternId))}`);
 }
 }
