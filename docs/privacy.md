@@ -12,8 +12,6 @@ O BusBus é um app gratuito e independente de rastreamento de ônibus de Belém 
 
 ## Localização
 
-No app Android, o BusBus só pede permissão de notificações se você tocar no sininho de uma linha pra ser avisado de que o ônibus está chegando. O aviso é uma notificação local, agendada no seu aparelho a partir da previsão que o app já mostra: nada é enviado a nenhum servidor por causa dele, e você pode desligá-lo na mesma tela ou nas configurações do celular. O app também declara as permissões que o Android exige pra agendar esses avisos (alarmes e reagendar depois de reiniciar o celular).
-
 O BusBus pede permissão de localização só pra mostrar no mapa as paradas e ônibus mais próximos de você e calcular distâncias. Pra isso, **a sua posição é enviada** ao proxy do BusBus e ao serviço de previsão do tempo (detalhes abaixo). O código do proxy (público, em `worker.js`) só repassa a consulta e devolve a resposta, e não grava a posição. Se você negar ou desativar a permissão, o app continua funcionando, só não consegue mostrar automaticamente o que está perto.
 
 ## Pra quem vai o quê
@@ -30,10 +28,6 @@ Cada um desses serviços trata os dados que recebe conforme a política dele. O 
 ## O que fica salvo no seu aparelho
 
 Paradas favoritas, histórico de busca, tema e outras preferências (raio de busca, mapa, aviso de atualização), a última posição conhecida, a última versão publicada que o app viu (com as notas), quais avisos você já viu e a foto do desenvolvedor mostrada na tela Sobre ficam salvos apenas no seu aparelho, no armazenamento do próprio navegador ou app. Pra apagar tudo, limpe os dados do app ou desinstale.
-
-## Backup dos seus dados
-
-Em Ajustes › Seus dados você pode salvar um arquivo de backup com suas paradas favoritas, histórico de busca e preferências, e restaurá-lo depois. O arquivo não inclui a última posição conhecida. Ele é gerado no seu aparelho e vai só pra onde você escolher (no Android, pela folha de compartilhamento do sistema; no navegador, como download). O BusBus não recebe nem envia esse arquivo a nenhum servidor.
 
 ## O que o BusBus não faz
 

@@ -67,7 +67,7 @@ O BusBus é construído sobre serviços gratuitos e de código aberto. A lista c
 
 ## 🔒 Privacidade e permissões
 
-No Android, o app só pede permissão de notificações se você ligar o aviso de "ônibus chegando" (notificação local, feita no aparelho). O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); se o GPS falhar, o ipapi.co estima um local aproximado pelo seu IP. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho (dá pra salvar e restaurar um backup deles em Ajustes › Seus dados; o arquivo vai só pra onde você escolher). A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
+O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); se o GPS falhar, o ipapi.co estima um local aproximado pelo seu IP. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho (dá pra salvar e restaurar um backup deles em Ajustes › Seus dados; o arquivo vai só pra onde você escolher). A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
 
 ## 🤖 Feito com apoio de IA ("vibe coding")
 

@@ -15,7 +15,6 @@ import { initLeafletMapOnce } from "./map.js";
 import { fetchStopsSilent } from "./stops.js";
 import { storedDeveloperPhoto, refreshDeveloperPhoto } from "./developer.js";
 import { isDiagOn, setDiagOn, diagCount, clearDiag, shareDiag } from "./diag-log.js"; // DIAG-TEMP
-import { buildBackup, parseBackup, applyBackup, describeBackup, saveBackupFile } from "./backup.js";
 import { noticesStatusText, clearNotices, setNoticePause, PAUSE_WEEK_MS, PAUSE_MONTH_MS } from "./updates.js";
 // Usado pra decidir se a checagem automática de atualização roda ao abrir o
 // app (ver IS_NATIVE e checkForUpdateOnStartup, mais abaixo) — no site/PWA a
@@ -46,7 +45,7 @@ export function saveConfigScroll(){ if(state.view === "config") savedConfigScrol
 export const CONFIG_CATEGORIES = [
 { id: "appearance", title: "Aparência", desc: "Tema do app.", icon: paletteIcon, tone: "purple" },
 { id: "map", title: "Mapa e navegação", desc: "Raio do radar, rotação e tema do mapa.", icon: locIcon, tone: "blue" },
-{ id: "data", title: "Seus dados", desc: "Salvar e restaurar favoritos, histórico e preferências.", icon: docIcon, tone: "orange" },
+{ id: "diag", title: "Diagnóstico (temporário)", desc: "Registro de erros para achar defeitos.", icon: bugIcon, tone: "orange" }, // DIAG-TEMP
 { id: "updates", title: "Atualizações", desc: "Verificar versão nova e avisos de atualização.", icon: updateIcon, tone: "teal" },
 ];
 
@@ -163,26 +162,7 @@ Ativar rotação do mapa (padrão: desligado)
 </div>
 </div>
 `,
-data: `<div class="settingsGroup">
-<div class="settingsRow link" onclick="exportBackup()">
-<div class="settingsIcon tone-orange">${docIcon}</div>
-<div class="rowBody">
-<div class="rowTitle">Salvar backup</div>
-<div class="rowDesc">Gera um arquivo com suas paradas favoritas, histórico de busca e preferências.</div>
-</div>
-<div class="chev">›</div>
-</div>
-<div class="settingsRow link" onclick="chooseBackupFile()">
-<div class="settingsIcon tone-orange">${updateIcon}</div>
-<div class="rowBody">
-<div class="rowTitle">Restaurar backup</div>
-<div class="rowDesc">Escolha um arquivo de backup do BusBus. Substitui seus favoritos e histórico atuais.</div>
-</div>
-<div class="chev">›</div>
-</div>
-</div>
-<!-- DIAG-TEMP: grupo temporário, removido antes do release -->
-<div class="sectionLabel">Diagnóstico (temporário)</div>
+diag: `<!-- DIAG-TEMP: grupo temporário, removido antes do release -->
 <div class="settingsGroup">
 <div class="settingsRow">
 <div class="settingsIcon tone-orange">${bugIcon}</div>
@@ -208,8 +188,6 @@ data: `<div class="settingsGroup">
 <div class="rowBody"><div class="rowTitle">Limpar registro</div></div>
 </div>
 </div>
-<input type="file" id="backupFile" accept="application/json,.json" hidden onchange="restoreBackupFile(this)">
-<div class="status" id="backupStatus" role="status" aria-live="polite">O arquivo fica só com você: o BusBus não envia seus dados a nenhum servidor.</div>
 `,
 updates: `<div class="settingsGroup">
 <div class="settingsRow link" onclick="checkForUpdate()">
@@ -249,49 +227,6 @@ try{ await shareDiag(); if(s) s.textContent = "Registro compartilhado (ou copiad
 catch(e){ if(s) s.textContent = "Não consegui compartilhar o registro."; }
 }
 // /DIAG-TEMP
-
-function setBackupStatus(msg, err){
-const s = el("backupStatus");
-if(!s) return;
-s.textContent = msg;
-s.classList.toggle("err", !!err);
-}
-
-export async function exportBackup(){
-try{
-await saveBackupFile(buildBackup(localStorage, APP_VERSION));
-setBackupStatus("Backup gerado.");
-}catch(e){
-// Cancelar a folha de compartilhamento também cai aqui; não é erro de verdade.
-const cancelled = e && /cancel/i.test(String(e.message || e));
-setBackupStatus(cancelled ? "Backup cancelado." : "Não consegui salvar o backup. Tente de novo.", !cancelled);
-console.error("[BusBus] backup falhou:", e);
-}
-}
-
-export function chooseBackupFile(){
-const i = el("backupFile");
-if(i){ i.value = ""; i.click(); }
-}
-
-export async function restoreBackupFile(input){
-const file = input && input.files && input.files[0];
-if(!file) return;
-if(file.size > 2 * 1024 * 1024){ setBackupStatus("Esse arquivo é grande demais pra ser um backup do BusBus.", true); return; }
-let text;
-try{ text = await file.text(); }catch(e){ setBackupStatus("Não consegui ler o arquivo.", true); return; }
-const r = parseBackup(text);
-if(!r.ok){ setBackupStatus(r.error, true); return; }
-if(!window.confirm(`Restaurar o backup (${describeBackup(r.data)})? Seus favoritos e histórico atuais serão substituídos.`)) return;
-try{
-applyBackup(r.data, localStorage);
-}catch(e){
-setBackupStatus("Não consegui gravar os dados no aparelho.", true);
-return;
-}
-// Recarrega pra que tudo (tema, raio, favoritos) seja lido do zero.
-location.reload();
-}
 
 // Redesenha o que estiver aberto em Ajustes (tela inicial ou categoria).
 function rerenderConfig(){

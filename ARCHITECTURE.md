@@ -26,9 +26,7 @@ Projeto existente: os módulos são planos, em `src/modules/`, com a entrada em 
 | `gps.js` | Localização do aparelho |
 | `stops.js` | Paradas, linhas, previsões e favoritas |
 | `search.js` | Busca e histórico |
-| `arrival-alert.js` | Aviso de ônibus chegando (notificação local, só Android) |
 | `a11y.js` | Acessibilidade: papéis, foco por teclado e movimento reduzido |
-| `backup.js` | Backup/restauração de favoritos, histórico e preferências (JSON versionado) |
 | `search-focus.js` | Foco do campo de busca (toque fora e teclado fechando) |
 | `trip-planner.js` | Planejador de rota |
 | `itinerarios.js` | Dados oficiais de itinerário por linha |
@@ -54,8 +52,6 @@ Regras que moram no código e que quem mexer precisa conhecer (cada uma tem o mo
 - **Erros de rede (`utils.js`)**: toda chamada tem tempo limite (`withTimeout` / `fetchWithTimeout`); falha de conexão e demora têm mensagem própria, e as telas de erro oferecem "Tentar de novo" (`statusHTML` com a função de nova tentativa).
 - **Atualização do app (`updates.js`, só Android)**: consulta as Releases públicas ao abrir e, ao voltar ao app, no máximo a cada 10 min (com ETag). "Agora não" vale só na sessão; o sino adia uma semana ou um mês, ou pula a versão. Se o relógio do aparelho voltar no tempo, um adiamento maior que o possível é ignorado e a checagem acontece.
 - **Foto do desenvolvedor (`developer.js`)**: cache semanal com ETag; sem foto guardada, tenta de novo em 10 min; relógio que voltou força nova consulta.
-- **Aviso de chegada (`arrival-alert.js`, só Android)**: notificação local ~3 min antes da previsão da linha na parada; reagendada a cada atualização da lista (10 s). A permissão de notificações só é pedida ao tocar no sininho.
-- **Dados da pessoa (`backup.js`)**: o backup tem `app`, `format` (hoje 1) e só os campos conhecidos; arquivo de outro app ou de formato mais novo é recusado. A última localização não entra.
 
 ## Pontos de atenção conhecidos
 

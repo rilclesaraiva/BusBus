@@ -9,11 +9,9 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 ### Para quem usa
 
 - Se uma lista não carregar, agora aparece o botão "Tentar de novo" e o aviso diz se foi falta de internet ou demora.
-- Novo em Ajustes › Seus dados: salve um backup das paradas favoritas, do histórico de busca e das preferências, e restaure quando trocar de celular.
 - O campo de busca deixa de ficar com o cursor piscando depois que o teclado fecha ou quando você toca fora dele.
 - Os ícones dos Ajustes ficaram coloridos por categoria, e os textos de "nada encontrado" agora dizem o que fazer.
 - Melhorias de acessibilidade: leitores de tela agora leem os botões só com ícone, dá pra usar o app pelo teclado e as animações diminuem se o celular estiver com "reduzir movimento".
-- No app Android, toque no sininho ao lado de uma linha numa parada pra receber um aviso mais ou menos 3 minutos antes do ônibus chegar.
 
 ### Adicionado
 
@@ -22,11 +20,9 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **`docs/licenses.md`** (página "Licenças e atribuições" no GitHub Pages): a licença GPL-3.0 do BusBus, as bibliotecas incluídas no app e os serviços e dados de terceiros usados.
 - **Passo "Postar o erro no commit" no CI**: se o build falhar, o workflow comenta o erro no commit (a sessão da IA não consegue ler os logs do Actions).
 - Botão "Tentar de novo" nas telas de erro (paradas, linhas, rota, busca e planejador); mensagens de erro agora dizem quando foi falta de conexão ou demora.
-- Ajustes › Seus dados: salvar e restaurar backup de favoritos, histórico de busca e preferências (arquivo JSON; a localização não entra). Usa os plugins @capacitor/filesystem e @capacitor/share no Android.
-- Registro de diagnóstico temporário (Ajustes › Seus dados): liga/desliga, compartilha e limpa o registro de erros do app, sem gravar posições. Ferramenta de teste: sai antes do release.
+- Registro de diagnóstico temporário (Ajustes › Diagnóstico): liga/desliga, compartilha e limpa o registro de erros do app, sem gravar posições. Ferramenta de teste: sai antes do release.
 - Seção "Para quem usa" no CHANGELOG (frases simples sobre o que muda pra quem usa o app, sempre no topo) e teste que confere; regra no CLAUDE.md.
 - Acessibilidade: `a11y.js` (papel de botão, foco e Enter/Espaço em elementos clicáveis que não são <button>, aria-label a partir do title), aria-current na navegação, role de diálogo nos painéis, aria-live nos avisos, `prefers-reduced-motion` (CSS, rolagem e animações do Leaflet) e foco visível.
-- Aviso de ônibus chegando (só Android): notificação local agendada pela previsão da linha na parada, reagendada a cada atualização; usa @capacitor/local-notifications, com permissão pedida só ao ligar o aviso. Política de privacidade, README e licenças atualizados.
 - `ACHADOS.md` (hipóteses e observações de estrutura, sem agir sobre elas), seção "Comportamentos em detalhe" e "Pontos de atenção" no `ARCHITECTURE.md`, testes da camada de API e da deduplicação de linhas, e o passo `gradle/actions/setup-gradle@v6` no CI.
 
 ### Alterado

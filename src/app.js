@@ -117,7 +117,7 @@ import {
   searchSelectStop, searchSelectLine, handleSearchInputFocus,
 } from "./modules/search.js";
 import {
-  selectStop, selectLine, openFavoriteStop, toggleFavorite, toggleArrivalAlert,
+  selectStop, selectLine, openFavoriteStop, toggleFavorite,
   toggleFollowBus, toggleWeatherDetail,
 } from "./modules/stops.js";
 import { recenterMap, resetOrientation, focusStopOnMap } from "./modules/map.js";
@@ -128,7 +128,7 @@ import {
 } from "./modules/trip-planner.js";
 import {
   setRadius, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal, IS_NATIVE, toggleDiag, clearDiagLog, shareDiagLog, exportBackup, chooseBackupFile, restoreBackupFile,
+  closeModal, IS_NATIVE, toggleDiag, clearDiagLog, shareDiagLog,
 } from "./modules/settings.js";
 import {
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate, initUpdates,
@@ -150,13 +150,13 @@ Object.assign(window, {
   goBack, navTo,
   clearSearchHistory, clearSearchInput, runHistorySearch, setSearchType, handleSearch,
   searchSelectStop, searchSelectLine, handleSearchInputFocus,
-  selectStop, selectLine, openFavoriteStop, focusStopOnMap, toggleFavorite, toggleArrivalAlert,
+  selectStop, selectLine, openFavoriteStop, focusStopOnMap, toggleFavorite,
   recenterMap, resetOrientation, toggleFollowBus, openLegLive, showRouteStreetsModal,
   toggleWeatherDetail, retryLast,
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
   resetTripMapOrientation,
   setRadius, saveRotationEnabled, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal, toggleDiag, clearDiagLog, shareDiagLog, exportBackup, chooseBackupFile, restoreBackupFile,
+  closeModal, toggleDiag, clearDiagLog, shareDiagLog,
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate,
   confirmExitApp,
 });

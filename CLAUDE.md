@@ -22,9 +22,7 @@ BusBus — rastreamento de ônibus em tempo real para Belém (PA), publicado com
 - Release: automático pelo CI quando a versão é nova e tem seção no CHANGELOG (ver Release) → `busbus_v{versão}.apk` na Release do GitHub
 - Pacote Android: `com.busbus.app`, fixo · R8 ligado sem ofuscação (`minifyEnabled true` + `shrinkResources true` + `-dontobfuscate`, regras do Capacitor em `proguard-rules.pro`), nunca desligar; aguardando vistoria no aparelho
 - Ícone: `public/icon-*.png` e `android/app/src/main/res/mipmap-*`; só muda se o mantenedor pedir
-- Ajustes: a tela inicial só lista categorias (Aparência, Mapa e navegação, Seus dados, Atualizações), cada uma numa subtela com botão voltar, e o bloco "Sobre o BusBus"; toda opção mora numa categoria, se nenhuma servir, perguntar. Sobre: ícone, versão e tipo de build (RELEASE/DEBUG, do build do Vite), descrição, Desenvolvedor (foto do GitHub com cache semanal e ETag, país), Projeto (código-fonte, novidades, issues), Legal (privacidade, termos, licenças; abrem no navegador, o app não tem telas com esses textos) e o convite de apoio (só leva ao repo).
-- Aviso de ônibus chegando (só Android): sininho na linha da parada agenda notificação local ~3 min antes da previsão (`src/modules/arrival-alert.js`, `@capacitor/local-notifications`, permissão pedida só ao tocar no sininho; a previsão é reagendada a cada atualização da lista). Nada sai do aparelho. Alarme inexato pode atrasar no Android; sem teste em aparelho (depende da vistoria).
-- Seus dados: backup e restauração (JSON versionado, `src/modules/backup.js`) de favoritos, histórico e preferências; a última localização nunca entra. Formato novo exige versão do formato e migração/teste; arquivo de outro app ou de formato mais novo é recusado. No Android usa `@capacitor/filesystem` + `@capacitor/share` (sem teste em aparelho: depende da vistoria).
+- Ajustes: a tela inicial só lista categorias (Aparência, Mapa e navegação, Atualizações; mais "Diagnóstico (temporário)" enquanto a ferramenta de diagnóstico existir), cada uma numa subtela com botão voltar, e o bloco "Sobre o BusBus"; toda opção mora numa categoria, se nenhuma servir, perguntar. Sobre: ícone, versão e tipo de build (RELEASE/DEBUG, do build do Vite), descrição, Desenvolvedor (foto do GitHub com cache semanal e ETag, país), Projeto (código-fonte, novidades, issues), Legal (privacidade, termos, licenças; abrem no navegador, o app não tem telas com esses textos) e o convite de apoio (só leva ao repo).
 - Atualizações: sim, via Releases públicas (só no app Android; o site já é sempre a última versão). Consulta ao abrir e no máximo a cada 10 min ao voltar, com ETag; "Agora não" só na sessão; sino adia 1 semana / 1 mês ou pula a versão. Na categoria Atualizações: "Verificar atualizações" e "Avisos de atualização" (painel de baixo).
 
 ## Arquitetura
@@ -111,6 +109,8 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 - R8 com `proguard-android.txt` (só encolhe), não `-optimize` (2026-11-27): o Capacitor usa reflexão e o R8 ainda não foi vistoriado no aparelho.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
+- Backup e restauração de favoritos, histórico e preferências (2026-11-27): foi implementado e removido a pedido ("inútil ou raramente usado"); ficou fora.
+- Aviso de ônibus chegando por notificação (sininho na linha da parada) (2026-11-27): foi implementado e removido a pedido; o mantenedor não quer modo de notificação de ônibus.
 - Previsão estimada para linhas sem ligação à parada (2026-11-09): foi implementada e removida a pedido; ficou fora.
 - Doação ou pagamento dentro do app, inclusive modal do Pix e Buy Me a Coffee (2026-11-04): só o convite ao repositório.
 - Modal de licenças dentro do app (2026-11-27): licenças abrem no navegador, em `docs/licenses.md`.
@@ -118,7 +118,6 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 ## Contexto atual
 - Foco: alinhamento à versão de 20/11/2026 do documento de estrutura (feito em `[Unreleased]`, sem versão nova; a foto do desenvolvedor fica no armazenamento do app e entra no backup do Android, o que o documento pede para evitar: sem solução simples, aceito; a próxima versão só com "confirmo release vX.Y.Z"; pelo `[Unreleased]` atual seria MINOR).
 - Ida à Play Store: pausada por tempo indeterminado (talvez cancelada). Existe app criado no Play Console, sem ficha completa.
-- Vistoria no aparelho pendente (CI só prova que compila): aviso de chegada (permissão de notificações, horário do aviso, ícone padrão do Android na notificação), salvar/compartilhar backup, R8.
 - Pendências do documento: vistoria do R8 no aparelho (CI só prova que compila). AAB fora do escopo enquanto a Play estiver pausada.
-- Ferramenta temporária ativa: registro de diagnóstico (`src/modules/diag-log.js`, grupo em Ajustes › Seus dados, hooks em `app.js`, `test/diag-log.test.js`; tudo com `DIAG-TEMP`). Sai por inteiro antes do commit de release (o que gera nova build e nova vistoria).
+- Ferramenta temporária ativa: registro de diagnóstico (`src/modules/diag-log.js`, categoria em Ajustes › Diagnóstico, hooks em `app.js`, `test/diag-log.test.js`; tudo com `DIAG-TEMP`). Sai por inteiro antes do commit de release (o que gera nova build e nova vistoria).
 - Problemas conhecidos: nenhum registrado.
