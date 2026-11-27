@@ -14,6 +14,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **Passo "Postar o erro no commit" no CI**: se o build falhar, o workflow comenta o erro no commit (a sessão da IA não consegue ler os logs do Actions).
 - Botão "Tentar de novo" nas telas de erro (paradas, linhas, rota, busca e planejador); mensagens de erro agora dizem quando foi falta de conexão ou demora.
 - Ajustes › Seus dados: salvar e restaurar backup de favoritos, histórico de busca e preferências (arquivo JSON; a localização não entra). Usa os plugins @capacitor/filesystem e @capacitor/share no Android.
+- Registro de diagnóstico temporário (Ajustes › Seus dados): liga/desliga, compartilha e limpa o registro de erros do app, sem gravar posições. Ferramenta de teste: sai antes do release.
 
 ### Alterado
 

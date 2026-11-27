@@ -13,6 +13,7 @@ import { destroyLeafletMap, leafletMap } from "./map.js";
 import { initLeafletMapOnce } from "./map.js";
 import { fetchStopsSilent } from "./stops.js";
 import { storedDeveloperPhoto, refreshDeveloperPhoto } from "./developer.js";
+import { isDiagOn, setDiagOn, diagCount, clearDiag, shareDiag } from "./diag-log.js"; // DIAG-TEMP
 import { buildBackup, parseBackup, applyBackup, describeBackup, saveBackupFile } from "./backup.js";
 import { noticesStatusText, clearNotices, setNoticePause, PAUSE_WEEK_MS, PAUSE_MONTH_MS } from "./updates.js";
 // Usado pra decidir se a checagem automática de atualização roda ao abrir o
@@ -179,6 +180,33 @@ data: `<div class="settingsGroup">
 <div class="chev">›</div>
 </div>
 </div>
+<!-- DIAG-TEMP: grupo temporário, removido antes do release -->
+<div class="sectionLabel">Diagnóstico (temporário)</div>
+<div class="settingsGroup">
+<div class="settingsRow">
+<div class="settingsIcon tone-orange">${bugIcon}</div>
+<div class="rowBody">
+<div class="rowTitle">Registro de diagnóstico</div>
+<div class="rowDesc">Guarda erros do app neste aparelho pra ajudar a achar defeitos. Posições não são gravadas. Nada é enviado sozinho.</div>
+<div class="rowControl radioGroup">
+<button class="radioBtn ${isDiagOn() ? 'selected' : ''}" onclick="toggleDiag(true)">Ligado</button>
+<button class="radioBtn ${isDiagOn() ? '' : 'selected'}" onclick="toggleDiag(false)">Desligado</button>
+</div>
+</div>
+</div>
+<div class="settingsRow link" onclick="shareDiagLog()">
+<div class="settingsIcon tone-orange">${docIcon}</div>
+<div class="rowBody">
+<div class="rowTitle">Compartilhar registro</div>
+<div class="rowDesc" id="diagStatus">${diagCount()} linhas guardadas.</div>
+</div>
+<div class="chev">›</div>
+</div>
+<div class="settingsRow link" onclick="clearDiagLog()">
+<div class="settingsIcon tone-orange">${bugIcon}</div>
+<div class="rowBody"><div class="rowTitle">Limpar registro</div></div>
+</div>
+</div>
 <input type="file" id="backupFile" accept="application/json,.json" hidden onchange="restoreBackupFile(this)">
 <div class="status" id="backupStatus" role="status" aria-live="polite">O arquivo fica só com você: o BusBus não envia seus dados a nenhum servidor.</div>
 `,
@@ -210,6 +238,16 @@ ${groups[id]}
 </section>
 `);
 }
+
+// DIAG-TEMP
+export function toggleDiag(on){ setDiagOn(on); rerenderConfig(); }
+export function clearDiagLog(){ clearDiag(); rerenderConfig(); }
+export async function shareDiagLog(){
+const s = el("diagStatus");
+try{ await shareDiag(); if(s) s.textContent = "Registro compartilhado (ou copiado)."; }
+catch(e){ if(s) s.textContent = "Não consegui compartilhar o registro."; }
+}
+// /DIAG-TEMP
 
 function setBackupStatus(msg, err){
 const s = el("backupStatus");

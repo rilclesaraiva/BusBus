@@ -165,6 +165,15 @@ jobs:
           fi
           echo "version=$V" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
 
+      # Ferramenta temporária de diagnóstico nunca vai pra release pública
+      # (CLAUDE.md): tudo que ela toca leva o marcador DIAG-TEMP.
+      - name: Recusar release com ferramenta temporária de diagnóstico
+        if: steps.v.outputs.publish == 'true'
+        run: |
+          if grep -rIn "DIAG-TEMP" src test index.html README.md docs; then
+            echo "::error::Sobrou ferramenta temporária (DIAG-TEMP) no código: remova antes do release."; exit 1
+          fi
+
       # Reaproveita o APK que o job ci acabou de buildar e assinar a partir
       # deste mesmo commit: o que vai pro público é exatamente o que foi
       # vistoriado, sem um segundo build.

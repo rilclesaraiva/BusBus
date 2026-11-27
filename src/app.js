@@ -70,6 +70,7 @@ setupNativeIntegrations();
 
 // Campo de busca perde o foco ao tocar fora ou quando o teclado fecha.
 initSearchFocus();
+installDiagHooks(); // DIAG-TEMP
 
 // Checagem automática de atualização (só no Android nativo — ver IS_NATIVE
 // em settings.js), disparada sem bloquear o resto da inicialização e com um
@@ -126,13 +127,14 @@ import {
 } from "./modules/trip-planner.js";
 import {
   setRadius, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal, IS_NATIVE, exportBackup, chooseBackupFile, restoreBackupFile,
+  closeModal, IS_NATIVE, toggleDiag, clearDiagLog, shareDiagLog, exportBackup, chooseBackupFile, restoreBackupFile,
 } from "./modules/settings.js";
 import {
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate, initUpdates,
 } from "./modules/updates.js";
 import { saveRotationEnabled } from "./modules/state.js";
 import { retryLast } from "./modules/utils.js";
+import { installDiagHooks } from "./modules/diag-log.js"; // DIAG-TEMP
 import { initSearchFocus } from "./modules/search-focus.js";
 
 Object.assign(window, {
@@ -152,7 +154,7 @@ Object.assign(window, {
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
   resetTripMapOrientation,
   setRadius, saveRotationEnabled, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal, exportBackup, chooseBackupFile, restoreBackupFile,
+  closeModal, toggleDiag, clearDiagLog, shareDiagLog, exportBackup, chooseBackupFile, restoreBackupFile,
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate,
   confirmExitApp,
 });
