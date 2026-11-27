@@ -303,6 +303,18 @@ margin-bottom:22px;overflow:hidden;}
 .settingsRow.link:active{background:var(--bg);}
 .settingsIcon{flex:none;width:38px;height:38px;border-radius:12px;background:var(--primary-soft);
 color:var(--primary);display:flex;align-items:center;justify-content:center;}
+
+/* Cores dos ícones dos Ajustes: um par fixo (claro/escuro) por categoria, em
+   vez de tudo verde. O fundo é a própria cor a 16%, então vale pra qualquer tema. */
+:root{--tone-purple:#6B46C1;--tone-blue:#1F5FA8;--tone-teal:#0F766E;--tone-pink:#BE185D;}
+@media (prefers-color-scheme: dark){html:not([data-theme]){--tone-purple:#B79CF2;--tone-blue:#7DB4F0;--tone-teal:#5FD3C6;--tone-pink:#F28BB8;}}
+html[data-theme="dark"],html[data-theme="amoled"]{--tone-purple:#B79CF2;--tone-blue:#7DB4F0;--tone-teal:#5FD3C6;--tone-pink:#F28BB8;}
+html[data-theme="light"]{--tone-purple:#6B46C1;--tone-blue:#1F5FA8;--tone-teal:#0F766E;--tone-pink:#BE185D;}
+.settingsIcon.tone-purple{--tone:var(--tone-purple);}
+.settingsIcon.tone-blue{--tone:var(--tone-blue);}
+.settingsIcon.tone-teal{--tone:var(--tone-teal);}
+.settingsIcon.tone-pink{--tone:var(--tone-pink);}
+.settingsIcon[class*="tone-"]{color:var(--tone);background:color-mix(in srgb,var(--tone) 16%,transparent);}
 .settingsRow .rowBody{flex:1;min-width:0;}
 .settingsRow .rowTitle{font-size:14.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;}
 .settingsRow .rowDesc{font-size:12.5px;color:var(--ink-soft);margin-top:3px;line-height:1.5;}

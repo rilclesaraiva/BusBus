@@ -41,9 +41,9 @@ export function saveConfigScroll(){ if(state.view === "config") savedConfigScrol
 // Categorias da tela inicial de Ajustes: a tela inicial só lista categorias
 // (e o bloco Sobre); toda opção mora dentro de uma delas.
 export const CONFIG_CATEGORIES = [
-{ id: "appearance", title: "Aparência", desc: "Tema do app.", icon: paletteIcon },
-{ id: "map", title: "Mapa e navegação", desc: "Raio do radar, rotação e tema do mapa.", icon: locIcon },
-{ id: "updates", title: "Atualizações", desc: "Verificar versão nova e avisos de atualização.", icon: updateIcon },
+{ id: "appearance", title: "Aparência", desc: "Tema do app.", icon: paletteIcon, tone: "purple" },
+{ id: "map", title: "Mapa e navegação", desc: "Raio do radar, rotação e tema do mapa.", icon: locIcon, tone: "blue" },
+{ id: "updates", title: "Atualizações", desc: "Verificar versão nova e avisos de atualização.", icon: updateIcon, tone: "teal" },
 ];
 
 export function renderConfigScreen(){
@@ -53,7 +53,7 @@ updateHeaderAndNav("config");
 el("subtitle").textContent = "Ajustes do Radar";
 const rows = CONFIG_CATEGORIES.map(c => `
 <div class="settingsRow link" onclick="navTo('cfg-${c.id}')">
-<div class="settingsIcon">${c.icon}</div>
+<div class="settingsIcon tone-${c.tone}">${c.icon}</div>
 <div class="rowBody">
 <div class="rowTitle">${c.title}</div>
 <div class="rowDesc">${c.desc}</div>
@@ -69,7 +69,7 @@ render(`
 <div class="sectionLabel">Sobre</div>
 <div class="settingsGroup">
 <div class="settingsRow link" onclick="navTo('about')">
-<div class="settingsIcon">${shieldIcon}</div>
+<div class="settingsIcon tone-pink">${shieldIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Sobre o BusBus</div>
 <div class="rowDesc">v${APP_VERSION} · código-fonte, licenças e informações legais.</div>
@@ -117,7 +117,7 @@ const mapThemeBtns = mapThemeOptions.map(t => `
 const groups = {
 appearance: `<div class="settingsGroup">
 <div class="settingsRow">
-<div class="settingsIcon">${paletteIcon}</div>
+<div class="settingsIcon tone-purple">${paletteIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Tema</div>
 <div class="rowDesc">"Padrão do sistema" segue o modo claro/escuro do seu celular. AMOLED deixa o fundo 100% preto, bom pra economizar bateria em tela OLED.</div>
@@ -128,7 +128,7 @@ appearance: `<div class="settingsGroup">
 `,
 map: `<div class="settingsGroup">
 <div class="settingsRow">
-<div class="settingsIcon">${locIcon}</div>
+<div class="settingsIcon tone-blue">${locIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Raio do radar de paradas</div>
 <div class="rowDesc">Distâncias pensadas pra quem vai a pé até a parada.</div>
@@ -136,7 +136,7 @@ map: `<div class="settingsGroup">
 </div>
 </div>
 <div class="settingsRow">
-<div class="settingsIcon">${rotateSettingIcon}</div>
+<div class="settingsIcon tone-blue">${rotateSettingIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Rotação do mapa</div>
 <div class="rowDesc">Gira o mapa com dois dedos e mostra um botão pra reorientar ao norte. Ativar pode deixar o traçado da rota e a posição do ônibus levemente desalinhados durante o zoom — nada que impeça de usar, só um efeito visual passageiro até a animação terminar.</div>
@@ -150,7 +150,7 @@ Ativar rotação do mapa (padrão: desligado)
 </div>
 </div>
 <div class="settingsRow">
-<div class="settingsIcon">${mapThemeIcon}</div>
+<div class="settingsIcon tone-blue">${mapThemeIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Modo claro/escuro do mapa</div>
 <div class="rowDesc">Independente do tema do app: dá pra manter o mapa sempre claro (mais fácil de ler sob sol forte) mesmo usando o app no tema escuro, por exemplo.</div>
@@ -161,7 +161,7 @@ Ativar rotação do mapa (padrão: desligado)
 `,
 updates: `<div class="settingsGroup">
 <div class="settingsRow link" onclick="checkForUpdate()">
-<div class="settingsIcon">${updateIcon}</div>
+<div class="settingsIcon tone-teal">${updateIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Verificar atualizações</div>
 <div class="rowDesc" id="updateStatus">Você está na versão v${APP_VERSION}. Toque para ver se já tem uma mais nova.</div>
@@ -170,7 +170,7 @@ updates: `<div class="settingsGroup">
 </div>
 ${IS_NATIVE ? `
 <div class="settingsRow link" onclick="openNoticesDialog()">
-<div class="settingsIcon">${updateIcon}</div>
+<div class="settingsIcon tone-teal">${updateIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Avisos de atualização</div>
 <div class="rowDesc" id="noticesStatus">${noticesStatusText()}</div>
@@ -211,7 +211,7 @@ render(`
 <div class="sectionLabel">Desenvolvedor</div>
 <div class="settingsGroup">
 <div class="settingsRow link" onclick="window.open('${GITHUB_PROFILE_URL}', '_blank')">
-<div class="settingsIcon devPhotoBox">${devPhoto ? `<img id="devPhoto" class="devPhoto" src="${devPhoto}" alt="">` : `<img id="devPhoto" class="devPhoto" alt="" hidden>${heartIcon}`}</div>
+<div class="settingsIcon tone-pink devPhotoBox">${devPhoto ? `<img id="devPhoto" class="devPhoto" src="${devPhoto}" alt="">` : `<img id="devPhoto" class="devPhoto" alt="" hidden>${heartIcon}`}</div>
 <div class="rowBody">
 <div class="rowTitle">rilclesaraiva</div>
 <div class="rowDesc">Brasil · github.com/rilclesaraiva</div>
@@ -222,7 +222,7 @@ render(`
 <div class="sectionLabel">Projeto</div>
 <div class="settingsGroup">
 <div class="settingsRow link" onclick="window.open('${GITHUB_URL}', '_blank')">
-<div class="settingsIcon">${githubIcon}</div>
+<div class="settingsIcon tone-pink">${githubIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Código-fonte</div>
 <div class="rowDesc">github.com/rilclesaraiva/BusBus</div>
@@ -230,7 +230,7 @@ render(`
 <div class="chev">›</div>
 </div>
 <div class="settingsRow link" onclick="window.open('${RELEASES_PAGE_URL}', '_blank')">
-<div class="settingsIcon">${updateIcon}</div>
+<div class="settingsIcon tone-pink">${updateIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Novidades</div>
 <div class="rowDesc">Cada versão e o que mudou nela</div>
@@ -238,7 +238,7 @@ render(`
 <div class="chev">›</div>
 </div>
 <div class="settingsRow link" onclick="window.open('${GITHUB_URL}/issues', '_blank')">
-<div class="settingsIcon">${bugIcon}</div>
+<div class="settingsIcon tone-pink">${bugIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Reportar um problema</div>
 <div class="rowDesc">Achou um erro ou teve uma ideia? Abra uma issue</div>
@@ -249,7 +249,7 @@ render(`
 <div class="sectionLabel">Legal</div>
 <div class="settingsGroup">
 <div class="settingsRow link" onclick="window.open('${PRIVACY_URL}', '_blank')">
-<div class="settingsIcon">${shieldIcon}</div>
+<div class="settingsIcon tone-pink">${shieldIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Política de privacidade</div>
 <div class="rowDesc">O que o app faz com as informações, por completo</div>
@@ -257,7 +257,7 @@ render(`
 <div class="chev">›</div>
 </div>
 <div class="settingsRow link" onclick="window.open('${TERMS_URL}', '_blank')">
-<div class="settingsIcon">${docIcon}</div>
+<div class="settingsIcon tone-pink">${docIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Termos de uso</div>
 <div class="rowDesc">As regras para usar o app</div>
@@ -265,7 +265,7 @@ render(`
 <div class="chev">›</div>
 </div>
 <div class="settingsRow link" onclick="window.open('${LICENSES_URL}', '_blank')">
-<div class="settingsIcon">${licenseIcon}</div>
+<div class="settingsIcon tone-pink">${licenseIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Licenças e atribuições</div>
 <div class="rowDesc">A licença do app e as bibliotecas e serviços de terceiros usados</div>
@@ -275,7 +275,7 @@ render(`
 </div>
 <div class="settingsGroup">
 <div class="settingsRow link" onclick="window.open('${GITHUB_URL}', '_blank')">
-<div class="settingsIcon">${heartIcon}</div>
+<div class="settingsIcon tone-pink">${heartIcon}</div>
 <div class="rowBody">
 <div class="rowTitle">Quer apoiar o projeto?</div>
 <div class="rowDesc">Entre no repositório do projeto.</div>
