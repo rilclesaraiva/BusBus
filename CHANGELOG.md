@@ -27,6 +27,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Seção "Para quem usa" no CHANGELOG (frases simples sobre o que muda pra quem usa o app, sempre no topo) e teste que confere; regra no CLAUDE.md.
 - Acessibilidade: `a11y.js` (papel de botão, foco e Enter/Espaço em elementos clicáveis que não são <button>, aria-label a partir do title), aria-current na navegação, role de diálogo nos painéis, aria-live nos avisos, `prefers-reduced-motion` (CSS, rolagem e animações do Leaflet) e foco visível.
 - Aviso de ônibus chegando (só Android): notificação local agendada pela previsão da linha na parada, reagendada a cada atualização; usa @capacitor/local-notifications, com permissão pedida só ao ligar o aviso. Política de privacidade, README e licenças atualizados.
+- `ACHADOS.md` (hipóteses e observações de estrutura, sem agir sobre elas), seção "Comportamentos em detalhe" e "Pontos de atenção" no `ARCHITECTURE.md`, testes da camada de API e da deduplicação de linhas, e o passo `gradle/actions/setup-gradle@v6` no CI.
 
 ### Alterado
 

@@ -1,0 +1,16 @@
+# Achados
+
+Achados de revisão e hipóteses ainda não provadas. Não agir sobre eles sem o mantenedor pedir. Ao provar, anotar ao lado (provado / refutado / corrigido, data e commit), sem apagar.
+
+## Hipóteses
+
+- **Download da atualização sem checar `https`** (2026-11-27, hipótese, não provada): `updates.js` abre a URL da Release com `window.open(pendingUrl)`. A URL vem da API de Releases do GitHub e `parseRelease` só aceita o que a API devolve, mas não há checagem explícita de que o endereço começa com `https://github.com/rilclesaraiva/BusBus/`. Se a resposta fosse adulterada, o app abriria outro endereço. Risco baixo (a consulta é HTTPS direto ao GitHub); validar o prefixo custaria uma linha. Falta decidir com o mantenedor.
+- **Versões de actions não conferidas** (2026-11-27, não verificável daqui): `actions/setup-node@v4`, `actions/download-artifact@v4` e `gradle/actions/setup-gradle@v6` não constam do modelo do documento ou não deu pra conferir se há versão mais nova (os repositórios das actions são bloqueados pra sessão). O CI é a prova de que funcionam; conferir pela página de cada action quando der.
+
+## Observações de estrutura (sem ação até o mantenedor pedir)
+
+- **Ciclos de importação** (2026-11-27, medido): `npx madge --circular --extensions js src/app.js` lista 17 caminhos, em volta de `nav.js` e entre `settings.js` e `updates.js`. Funcionam hoje; ver `ARCHITECTURE.md`.
+- **Arquivos acima de 300 linhas** (2026-11-27, medido): `stops.js` (~740), `trip-planner.js` (~670), `settings.js` (~510). `itinerarios.js` (~8500) é dados.
+- **Aviso de atualização**: o BoomListener (mesmo mantenedor) mostra o aviso como item recolhível dentro dos Ajustes; o BusBus segue o `CLAUDE.md` (painel de baixo, ver "Atualizações"). Decisão do mantenedor se quer alinhar os dois.
+- **Ícone da notificação de chegada**: sem ícone próprio, o Android usa o ícone padrão do sistema (`ic_dialog_info`). Ícone próprio exige mexer em recursos do app (o `CLAUDE.md` diz que o ícone só muda a pedido).
+- **Alarme inexato**: o aviso de chegada usa agendamento inexato (`allowWhileIdle`); em modo de economia de bateria o Android pode atrasar alguns minutos. Alarme exato exigiria a permissão `SCHEDULE_EXACT_ALARM` com autorização da pessoa nas configurações. Só vale mexer depois de a vistoria no aparelho mostrar atraso real.

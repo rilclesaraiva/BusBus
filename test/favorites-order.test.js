@@ -38,3 +38,18 @@ describe("lineDedupeKey", () => {
     expect(lineDedupeKey({ ...base, raw: {} })).not.toBe(lineDedupeKey({ ...base, etaMin: 10, raw: {} }));
   });
 });
+
+describe("lineDedupeKey com resposta parecida com a real", () => {
+  // Formato com veículo (como a API devolve): mesma linha/veículo repetida = 1 só.
+  it("duas linhas iguais com o mesmo veículo e previsões diferentes viram uma", async () => {
+    const { dedupeBy } = await import("../src/modules/utils.js");
+    const mk = (eta, veh) => ({ patternId: 5, number: "A12", dest: "Doca", etaMin: eta, schedTime: null, raw: { codVehicle: veh } });
+    const out = dedupeBy([mk(4, "BN1"), mk(9, "BN1"), mk(6, "BN2")], lineDedupeKey);
+    expect(out.map(l => l.raw.codVehicle)).toEqual(["BN1", "BN2"]);
+  });
+  it("sem veículo na resposta, só repetição idêntica (mesma previsão) some", async () => {
+    const { dedupeBy } = await import("../src/modules/utils.js");
+    const mk = eta => ({ patternId: 5, number: "A12", dest: "Doca", etaMin: eta, schedTime: null, raw: {} });
+    expect(dedupeBy([mk(4), mk(4), mk(9)], lineDedupeKey)).toHaveLength(2);
+  });
+});

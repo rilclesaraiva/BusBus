@@ -41,3 +41,26 @@ Projeto existente: os módulos são planos, em `src/modules/`, com a entrada em 
 ## Release e build
 
 O CI (`.github/workflows/ci.yml`) testa, builda e assina o APK em todo push na `main`. O job `release` publica quando a versão do `package.json` é nova e já tem seção no CHANGELOG. As regras estão no `CLAUDE.md`.
+
+## Comportamentos em detalhe
+
+Regras que moram no código e que quem mexer precisa conhecer (cada uma tem o motivo no comentário do arquivo citado).
+
+- **Seguir o usuário (Home, `map.js`)**: a cada fix de GPS ("GPS Vivo") o mapa faz `panTo` sem mexer no zoom, ignorando deslocamentos de até 3 m (ruído). Arrastar o mapa desliga; só o botão de localização liga de novo (`recenterMap`).
+- **Seguir o ônibus (telas de linha ao vivo)**: mesma lógica, com o botão "Seguir ônibus". Ligar de novo zera a chave de enquadramento (`resetBusFit`).
+- **Pinça que arrasta (`watchPinchPan`)**: o Leaflet não dispara `dragstart` quando dois dedos fazem zoom e movem o mapa ao mesmo tempo; o app acompanha o ponto médio dos dedos e, se ele andar mais de 12 px, desliga o seguimento. Zoom parado no lugar não conta.
+- **Enquadramento ônibus + parada (`fitMapToBusAndStop`)**: o zoom máximo depende da menor distância entre a parada e um ônibus (<250 m: 18; <800 m: 17; senão 15,5). A chave `zoom|parada|posições dos ônibus` evita refazer o `flyToBounds` quando nada mudou (o mapa tremia à toa).
+- **Token de navegação (`nav.js`, `bumpNavToken`)**: toda tela que busca dados pega um token antes e descarta o resultado se o token mudou (a pessoa voltou ou abriu outra tela durante a espera).
+- **Erros de rede (`utils.js`)**: toda chamada tem tempo limite (`withTimeout` / `fetchWithTimeout`); falha de conexão e demora têm mensagem própria, e as telas de erro oferecem "Tentar de novo" (`statusHTML` com a função de nova tentativa).
+- **Atualização do app (`updates.js`, só Android)**: consulta as Releases públicas ao abrir e, ao voltar ao app, no máximo a cada 10 min (com ETag). "Agora não" vale só na sessão; o sino adia uma semana ou um mês, ou pula a versão. Se o relógio do aparelho voltar no tempo, um adiamento maior que o possível é ignorado e a checagem acontece.
+- **Foto do desenvolvedor (`developer.js`)**: cache semanal com ETag; sem foto guardada, tenta de novo em 10 min; relógio que voltou força nova consulta.
+- **Aviso de chegada (`arrival-alert.js`, só Android)**: notificação local ~3 min antes da previsão da linha na parada; reagendada a cada atualização da lista (10 s). A permissão de notificações só é pedida ao tocar no sininho.
+- **Dados da pessoa (`backup.js`)**: o backup tem `app`, `format` (hoje 1) e só os campos conhecidos; arquivo de outro app ou de formato mais novo é recusado. A última localização não entra.
+
+## Pontos de atenção conhecidos
+
+Sem reestruturar pastas sem pedido do mantenedor (ver `CLAUDE.md`); estes itens estão registrados em `ACHADOS.md`.
+
+- Há ciclos de importação, quase todos em volta de `nav.js` (com `stops.js`, `search.js`, `trip-planner.js`, `settings.js`, `messages.js`, `map.js`) e um entre `settings.js` e `updates.js` (`npx madge --circular --extensions js src/app.js` listou 17 caminhos em 27/11/2026). Funcionam porque os imports são usados dentro de funções, não na carga do módulo; um import novo usado na carga do módulo pode quebrar isso.
+- `stops.js` e `trip-planner.js` passam de 600 linhas (o limite sugerido pelo documento de estrutura é 300). `itinerarios.js` é um arquivo de dados.
+

@@ -70,6 +70,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      # Cache do Gradle (o mesmo passo que o BoomListener usa); acelera o build do APK.
+      - uses: gradle/actions/setup-gradle@v6
+
       # O runner ubuntu-latest já vem com o SDK do Android pré-instalado,
       # incluindo platforms;android-36 e build-tools;36.0.0 (os mesmos que
       # android/variables.gradle pede) — por isso não existe um passo dedicado
