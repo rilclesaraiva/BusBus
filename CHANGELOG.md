@@ -6,6 +6,13 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 ## [Unreleased]
 
+### Para quem usa
+
+- Se uma lista não carregar, agora aparece o botão "Tentar de novo" e o aviso diz se foi falta de internet ou demora.
+- Novo em Ajustes › Seus dados: salve um backup das paradas favoritas, do histórico de busca e das preferências, e restaure quando trocar de celular.
+- O campo de busca deixa de ficar com o cursor piscando depois que o teclado fecha ou quando você toca fora dele.
+- Os ícones dos Ajustes ficaram coloridos por categoria, e os textos de "nada encontrado" agora dizem o que fazer.
+
 ### Adicionado
 
 - **`ARCHITECTURE.md`**: visão geral do build e do Worker e mapa dos módulos, tirados do `CLAUDE.md` (o projeto passou de 5 funcionalidades, gatilho do documento de estrutura). O `CLAUDE.md` e o README apontam pra ele.
@@ -15,6 +22,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Botão "Tentar de novo" nas telas de erro (paradas, linhas, rota, busca e planejador); mensagens de erro agora dizem quando foi falta de conexão ou demora.
 - Ajustes › Seus dados: salvar e restaurar backup de favoritos, histórico de busca e preferências (arquivo JSON; a localização não entra). Usa os plugins @capacitor/filesystem e @capacitor/share no Android.
 - Registro de diagnóstico temporário (Ajustes › Seus dados): liga/desliga, compartilha e limpa o registro de erros do app, sem gravar posições. Ferramenta de teste: sai antes do release.
+- Seção "Para quem usa" no CHANGELOG (frases simples sobre o que muda pra quem usa o app, sempre no topo) e teste que confere; regra no CLAUDE.md.
 
 ### Alterado
 
