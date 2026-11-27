@@ -15,4 +15,7 @@ describe("shouldRefreshPhoto", () => {
     expect(shouldRefreshPhoto(true, null, now)).toBe(true);
     expect(shouldRefreshPhoto(false, undefined, now)).toBe(true);
   });
+  it("relógio voltou (última consulta no futuro): consulta", () => {
+    expect(shouldRefreshPhoto(true, now + 1000, now)).toBe(true);
+  });
 });

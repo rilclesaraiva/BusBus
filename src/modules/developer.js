@@ -24,6 +24,9 @@ function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 // que o GitHub respondeu (ou da última falha, sem foto guardada).
 export function shouldRefreshPhoto(hasPhoto, checkedAt, now){
   const last = Number(checkedAt) || 0;
+  // Relógio voltou pra antes da última consulta (hora do aparelho mexida):
+  // a conta abaixo daria negativo e a foto nunca mais atualizaria.
+  if(last > now) return true;
   const wait = hasPhoto ? PHOTO_WEEK_MS : PHOTO_RETRY_MS;
   return now - last >= wait;
 }

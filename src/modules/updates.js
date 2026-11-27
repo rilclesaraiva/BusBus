@@ -24,6 +24,7 @@ const RELEASES_API_URL = "https://api.github.com/repos/rilclesaraiva/BusBus/rele
 const RELEASES_PAGE_URL = "https://github.com/rilclesaraiva/BusBus/releases";
 
 export const RESUME_MIN_INTERVAL_MS = 10 * 60 * 1000;
+export const MAX_PAUSE_MS = 32 * 24 * 60 * 60 * 1000; // o maior adiamento oferecido é 1 mês
 export const PAUSE_WEEK_MS = 7 * 86400000;
 export const PAUSE_MONTH_MS = 30 * 86400000;
 
@@ -61,14 +62,17 @@ export function parseRelease(data){
 // Deve avisar sozinho agora? (A checagem manual ignora isto.)
 export function shouldPrompt(latest, installed, now, pauseUntil, skipVersion){
   if(!latest || compareSemver(latest.version, installed) <= 0) return false;
-  if(pauseUntil && now < pauseUntil) return false;
+  // Adiamento maior que o máximo possível (1 mês) = relógio voltou depois de
+  // gravar o adiamento: não vale, senão o aviso ficaria mudo por muito tempo.
+  if(pauseUntil && now < pauseUntil && pauseUntil - now <= MAX_PAUSE_MS) return false;
   if(skipVersion && skipVersion === latest.version) return false;
   return true;
 }
 
 // Confere ao voltar pro app? Só se a última resposta do GitHub tem 10 min+.
 export function shouldCheckOnResume(checkedAt, now){
-  return !checkedAt || now - checkedAt >= RESUME_MIN_INTERVAL_MS;
+  // checkedAt > now: relógio voltou; confere de novo em vez de ficar sem checar.
+  return !checkedAt || checkedAt > now || now - checkedAt >= RESUME_MIN_INTERVAL_MS;
 }
 
 function esc(s){
