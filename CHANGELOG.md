@@ -14,7 +14,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Melhorias de acessibilidade: leitores de tela agora leem os botões só com ícone, dá pra usar o app pelo teclado e as animações diminuem se o celular estiver com "reduzir movimento".
 - Na tela de uma linha com mais de um ônibus, toque num veículo da lista pra acompanhar só ele no mapa; toque em outro pra trocar, ou no mesmo de novo pra voltar a ver todos.
 - Novo botão de relógio ao lado do "i" mostra a grade de horários da linha, mesmo quando há ônibus rodando.
-- A grade de horários também abre direto da lista de linhas de uma parada, pelo botão de relógio em cada linha.
+- Na tela de uma parada, o botão de relógio mostra todas as linhas que passam ali, mesmo as sem ônibus rodando agora, e os horários de saída de cada uma.
 
 ### Adicionado
 
@@ -28,7 +28,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Acessibilidade: `a11y.js` (papel de botão, foco e Enter/Espaço em elementos clicáveis que não são <button>, aria-label a partir do title), aria-current na navegação, role de diálogo nos painéis, aria-live nos avisos, `prefers-reduced-motion` (CSS, rolagem e animações do Leaflet) e foco visível.
 - `ACHADOS.md` (hipóteses e observações de estrutura, sem agir sobre elas), seção "Comportamentos em detalhe" e "Pontos de atenção" no `ARCHITECTURE.md`, testes da camada de API e da deduplicação de linhas, e o passo `gradle/actions/setup-gradle@v6` no CI.
 - Foco por ônibus na lista de veículos (segue só o escolhido) e botão de grade de horários (modal) na lista de veículos e nos resultados da busca.
-- Botão de grade de horários em cada linha da lista da parada.
+- Botão de horários no cabeçalho da parada: lista todas as linhas cadastradas pra parada (ao vivo ou não) e abre a grade de partidas de cada uma; substitui os relógios por linha.
 
 ### Alterado
 

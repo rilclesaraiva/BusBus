@@ -424,7 +424,6 @@ if(l.scheduled){
 return `<div class="lineRow" onclick="selectLine(${i})">
 <div class="badge" style="background:var(--river-soft);color:var(--river);">${l.number}</div>
 <div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${l.dest}</small>` : ''}</div>
-<button type="button" class="infoBtn" onclick="event.stopPropagation();showScheduleModal(${l.patternId}, ${jsStr(l.number)})" title="Ver grade de horários" aria-label="Ver grade de horários da linha ${l.number}">${clockIcon}</button>
 <div class="eta">—<small>ver horário</small></div>
 </div>`;
 }
@@ -432,7 +431,6 @@ const eta = fmtEta(l.etaMin, l.schedTime);
 return `<div class="lineRow" onclick="selectLine(${i})">
 <div class="badge">${l.number}</div>
 <div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${l.dest}</small>` : ''}</div>
-<button type="button" class="infoBtn" onclick="event.stopPropagation();showScheduleModal(${l.patternId}, ${jsStr(l.number)})" title="Ver grade de horários" aria-label="Ver grade de horários da linha ${l.number}">${clockIcon}</button>
 <div class="eta ${eta.cls}">${eta.label}<small>${eta.isSched ? 'programado' : 'previsão'}</small></div>
 </div>`;
 }).join("");
@@ -442,9 +440,12 @@ render(`
 <section>
 <div class="sectionTitleRow">
 <div class="sectionTitle">Linhas em ${s.name}</div>
+<div class="titleBtns">
+<button class="infoBtn" onclick="showStopSchedulesModal()" title="Ver horários de todas as linhas desta parada" aria-label="Ver horários de todas as linhas desta parada">${clockIcon}</button>
 <button class="favStar" id="favBtn" onclick="toggleFavorite('${s.id}', ${jsStr(s.name)}, ${s.lat}, ${s.lng})" title="Favoritar parada">
 ${fav ? starIconFilled : starIconOutline}
 </button>
+</div>
 </div>
 ${anyScheduled ? `<div style="font-size:12px;color:var(--ink-soft);margin-bottom:10px;">Nenhum ônibus com GPS ativo agora — mostrando a grade de linhas programadas pra essa parada. Toque numa linha pra ver o horário.</div>` : ""}
 ${rows || `<div class="empty">Nenhuma linha cadastrada pra essa parada. A fonte de dados não liga linhas a ela; tente outra parada próxima.</div>`}
@@ -684,6 +685,56 @@ openModal(`
 const sched = await getDepartureSchedule(patternId);
 const body = el("scheduleModalBody");
 if(body) body.innerHTML = renderScheduleHTML(sched);
+}
+
+// Horários de TODAS as linhas que passam na parada (inclusive as sem ônibus ao
+// vivo): a lista vem do cadastro da parada, e cada linha abre a grade de
+// partidas dela. São os horários de saída da linha, não a hora exata de
+// passagem na parada (a fonte de dados não traz essa).
+let stopScheduleList = [];
+
+export async function showStopSchedulesModal(){
+const stop = state.stopSel;
+if(!stop) return;
+openModal(`
+<div class="modalHead"><h3>Horários em ${stop.name}</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
+<div id="stopSchedBody">${statusHTML("Buscando as linhas desta parada…", true)}</div>
+`);
+const fromRegistry = await fetchScheduledLinesAtStop(stop.id);
+const seen = new Set(fromRegistry.map(l => String(l.patternId)));
+// Linhas com ônibus ao vivo que o cadastro não listou também entram.
+const live = (state.lines || []).filter(l => l.patternId && !seen.has(String(l.patternId)))
+.map(l => ({ busServiceId: l.busServiceId, patternId: l.patternId, numero: l.number, name: l.name, dest: l.dest }));
+stopScheduleList = fromRegistry.concat(live).sort((a, b) => String(a.numero).localeCompare(String(b.numero), "pt-BR", { numeric: true }));
+const body = el("stopSchedBody");
+if(!body) return; // modal fechado no meio da espera
+if(!stopScheduleList.length){
+body.innerHTML = `<div class="empty">Nenhuma linha cadastrada pra essa parada. A fonte de dados não liga linhas a ela; tente outra parada próxima.</div>`;
+return;
+}
+const rows = stopScheduleList.map((l, k) => `
+<div class="lineRow" style="margin-bottom:6px;" onclick="toggleStopScheduleRow(${k})" role="button" tabindex="0" aria-expanded="false" id="ssHead-${k}">
+<div class="badge">${l.numero}</div>
+<div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">${l.dest}</small>` : ""}</div>
+<div class="chev">›</div>
+</div>
+<div id="ssRow-${k}" hidden style="margin:0 4px 12px;"></div>`).join("");
+body.innerHTML = `<div style="font-size:12px;color:var(--ink-soft);margin-bottom:10px;">${stopScheduleList.length} linha${stopScheduleList.length === 1 ? "" : "s"} passam aqui. Toque numa linha pra ver os horários de saída dela (não é a hora exata de passagem nesta parada).</div>${rows}`;
+}
+
+export async function toggleStopScheduleRow(k){
+const box = el(`ssRow-${k}`), head = el(`ssHead-${k}`);
+const l = stopScheduleList[k];
+if(!box || !l) return;
+const open = box.hidden;
+box.hidden = !open;
+if(head) head.setAttribute("aria-expanded", String(open));
+if(open && !box.dataset.loaded){
+box.innerHTML = statusHTML("Buscando horários…", true);
+const sched = await getDepartureSchedule(l.patternId);
+box.innerHTML = renderScheduleHTML(sched);
+box.dataset.loaded = "1";
+}
 }
 
 export function renderBusListOnly(){

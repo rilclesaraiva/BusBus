@@ -117,7 +117,7 @@ import {
   searchSelectStop, searchSelectLine, handleSearchInputFocus,
 } from "./modules/search.js";
 import {
-  selectStop, selectLine, openFavoriteStop, toggleFavorite, toggleFocusBus, showScheduleModal,
+  selectStop, selectLine, openFavoriteStop, toggleFavorite, toggleFocusBus, showScheduleModal, showStopSchedulesModal, toggleStopScheduleRow,
   toggleFollowBus, toggleWeatherDetail,
 } from "./modules/stops.js";
 import { recenterMap, resetOrientation, focusStopOnMap } from "./modules/map.js";
@@ -150,7 +150,7 @@ Object.assign(window, {
   goBack, navTo,
   clearSearchHistory, clearSearchInput, runHistorySearch, setSearchType, handleSearch,
   searchSelectStop, searchSelectLine, handleSearchInputFocus,
-  selectStop, selectLine, openFavoriteStop, focusStopOnMap, toggleFavorite, toggleFocusBus, showScheduleModal,
+  selectStop, selectLine, openFavoriteStop, focusStopOnMap, toggleFavorite, toggleFocusBus, showScheduleModal, showStopSchedulesModal, toggleStopScheduleRow,
   recenterMap, resetOrientation, toggleFollowBus, openLegLive, showRouteStreetsModal,
   toggleWeatherDetail, retryLast,
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
