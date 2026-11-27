@@ -29,6 +29,10 @@ Cada um desses serviços trata os dados que recebe conforme a política dele. O 
 
 Paradas favoritas, histórico de busca, tema e outras preferências (raio de busca, mapa, aviso de atualização), a última posição conhecida, a última versão publicada que o app viu (com as notas), quais avisos você já viu e a foto do desenvolvedor mostrada na tela Sobre ficam salvos apenas no seu aparelho, no armazenamento do próprio navegador ou app. Pra apagar tudo, limpe os dados do app ou desinstale.
 
+## Backup dos seus dados
+
+Em Ajustes › Seus dados você pode salvar um arquivo de backup com suas paradas favoritas, histórico de busca e preferências, e restaurá-lo depois. O arquivo não inclui a última posição conhecida. Ele é gerado no seu aparelho e vai só pra onde você escolher (no Android, pela folha de compartilhamento do sistema; no navegador, como download). O BusBus não recebe nem envia esse arquivo a nenhum servidor.
+
 ## O que o BusBus não faz
 
 - Não tem cadastro, login ou conta de usuário.

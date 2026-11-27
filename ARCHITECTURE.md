@@ -26,6 +26,7 @@ Projeto existente: os módulos são planos, em `src/modules/`, com a entrada em 
 | `gps.js` | Localização do aparelho |
 | `stops.js` | Paradas, linhas, previsões e favoritas |
 | `search.js` | Busca e histórico |
+| `backup.js` | Backup/restauração de favoritos, histórico e preferências (JSON versionado) |
 | `search-focus.js` | Foco do campo de busca (toque fora e teclado fechando) |
 | `trip-planner.js` | Planejador de rota |
 | `itinerarios.js` | Dados oficiais de itinerário por linha |

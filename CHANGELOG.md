@@ -13,6 +13,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **`docs/licenses.md`** (página "Licenças e atribuições" no GitHub Pages): a licença GPL-3.0 do BusBus, as bibliotecas incluídas no app e os serviços e dados de terceiros usados.
 - **Passo "Postar o erro no commit" no CI**: se o build falhar, o workflow comenta o erro no commit (a sessão da IA não consegue ler os logs do Actions).
 - Botão "Tentar de novo" nas telas de erro (paradas, linhas, rota, busca e planejador); mensagens de erro agora dizem quando foi falta de conexão ou demora.
+- Ajustes › Seus dados: salvar e restaurar backup de favoritos, histórico de busca e preferências (arquivo JSON; a localização não entra). Usa os plugins @capacitor/filesystem e @capacitor/share no Android.
 
 ### Alterado
 

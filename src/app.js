@@ -126,7 +126,7 @@ import {
 } from "./modules/trip-planner.js";
 import {
   setRadius, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal, IS_NATIVE,
+  closeModal, IS_NATIVE, exportBackup, chooseBackupFile, restoreBackupFile,
 } from "./modules/settings.js";
 import {
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate, initUpdates,
@@ -152,7 +152,7 @@ Object.assign(window, {
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
   resetTripMapOrientation,
   setRadius, saveRotationEnabled, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal,
+  closeModal, exportBackup, chooseBackupFile, restoreBackupFile,
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate,
   confirmExitApp,
 });
