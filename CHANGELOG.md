@@ -29,6 +29,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - `ACHADOS.md` (hipóteses e observações de estrutura, sem agir sobre elas), seção "Comportamentos em detalhe" e "Pontos de atenção" no `ARCHITECTURE.md`, testes da camada de API e da deduplicação de linhas, e o passo `gradle/actions/setup-gradle@v6` no CI.
 - Foco por ônibus na lista de veículos (segue só o escolhido) e botão de grade de horários (modal) na lista de veículos e nos resultados da busca.
 - Botão de horários no cabeçalho da parada: lista todas as linhas cadastradas pra parada (ao vivo ou não) e abre a grade de partidas de cada uma; substitui os relógios por linha.
+- Registro de diagnóstico temporário agora também anota eventos de foco da barra de pesquisa e do teclado (para achar o defeito do teclado que abre e fecha). Sai antes do release.
 
 ### Alterado
 
