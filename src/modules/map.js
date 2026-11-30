@@ -97,7 +97,10 @@ iconSize: [18, 18], iconAnchor: [9, 9]
 // interactive:false deixa o toque passar pra parada que estiver embaixo;
 // zIndexOffset alto mantém a bolinha sempre acima das paradas (que ficam
 // semitransparente só quando coincidem, ver updateUserMarkerOverlap).
-userMarker = L.marker(center, { icon: userSvgIcon, interactive: false, keyboard: false, zIndexOffset: 100000 }).addTo(leafletMap);
+// A bolinha nasce na posição real da pessoa, não no centro do enquadramento
+// restaurado (que pode estar numa parada distante); sem GPS ainda, usa o centro.
+const userStart = state.coord ? [state.coord.lat, state.coord.lng] : center;
+userMarker = L.marker(userStart, { icon: userSvgIcon, interactive: false, keyboard: false, zIndexOffset: 100000 }).addTo(leafletMap);
 leafletMap.on('zoomend moveend', updateUserMarkerOverlap);
 stopMarkersGroup = L.layerGroup().addTo(leafletMap);
 if(state.stops.length > 0) updateStopMarkersOnMap();

@@ -15,6 +15,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Na tela de uma linha com mais de um ônibus, toque num veículo da lista pra acompanhar só ele no mapa; toque em outro pra trocar, ou no mesmo de novo pra voltar a ver todos.
 - Novo botão de relógio ao lado do "i" mostra a grade de horários da linha, mesmo quando há ônibus rodando.
 - Na tela de uma parada, o botão de relógio mostra todas as linhas que passam ali, mesmo as sem ônibus rodando agora, e os horários de saída de cada uma.
+- A bolinha azul da sua localização não pula mais para a parada que você estava olhando quando volta para o mapa.
 
 ### Adicionado
 
@@ -55,6 +56,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Campo de busca perde o foco ao tocar fora dele ou quando o teclado fecha; rolar a tela não tira o foco e o toque não é consumido.
 - Se o relógio do aparelho voltar no tempo, a foto do desenvolvedor e a checagem de atualização não ficam mais travadas esperando um horário que já passou.
 - Teclado da busca abria e fechava na hora e depois não abria mais: a detecção de teclado fechando confundia as alturas intermediárias da abertura com um fechamento (achado pelo registro de diagnóstico).
+- Ao recriar o mapa com o enquadramento anterior restaurado, a bolinha de localização nascia no centro restaurado (uma parada distante) e só voltava ao lugar certo no próximo sinal de GPS; agora nasce na posição real.
 
 ## [1.8.0] — 2026-11-06
 
