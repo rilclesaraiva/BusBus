@@ -54,6 +54,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **Telas não ficam mais "carregando" pra sempre com rede ruim**: toda consulta à rede (dados de ônibus, busca de endereço, clima, localização aproximada, atualização e foto do desenvolvedor) agora tem tempo limite de 10 segundos e mostra "A conexão demorou demais. Tente de novo." em vez de esperar sem fim.
 - Campo de busca perde o foco ao tocar fora dele ou quando o teclado fecha; rolar a tela não tira o foco e o toque não é consumido.
 - Se o relógio do aparelho voltar no tempo, a foto do desenvolvedor e a checagem de atualização não ficam mais travadas esperando um horário que já passou.
+- Teclado da busca abria e fechava na hora e depois não abria mais: a detecção de teclado fechando confundia as alturas intermediárias da abertura com um fechamento (achado pelo registro de diagnóstico).
 
 ## [1.8.0] — 2026-11-06
 
