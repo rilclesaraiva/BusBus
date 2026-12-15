@@ -120,4 +120,5 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 - Ida à Play Store: pausada por tempo indeterminado (talvez cancelada). Existe app criado no Play Console, sem ficha completa.
 - Pendências do documento: vistoria do R8 no aparelho (CI só prova que compila). AAB fora do escopo enquanto a Play estiver pausada.
 - Ferramenta temporária ativa: registro de diagnóstico (`src/modules/diag-log.js`, categoria em Ajustes › Diagnóstico, hooks em `app.js`, `test/diag-log.test.js`; tudo com `DIAG-TEMP`). Sai por inteiro antes do commit de release (o que gera nova build e nova vistoria).
-- Problemas conhecidos: nenhum registrado.
+- Ferramenta temporária ativa também: `api/teste-origem.js` (`DIAG-TEMP`) e a variável `UPSTREAM_TESTE` do Vercel; saem antes do release. A função `api/p.js` hoje lê `UPSTREAM` ou, na falta, `UPSTREAM_TESTE`: criar a variável `UPSTREAM` no Vercel e tirar o fallback.
+- Problemas conhecidos: nenhum registrado. (2026-12-15: a origem recusa IPs da Cloudflare; contornado pela cadeia Worker → função do Vercel → origem, ver ARCHITECTURE.md.)
