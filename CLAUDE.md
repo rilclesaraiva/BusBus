@@ -100,7 +100,7 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 
 ## Deploy
 - Site: `https://bus-bus-qdmb.vercel.app` (projeto Vercel `bus-bus-qdmb`, time `saraivainspaces-projects`), deploy automático a cada push na `main`.
-- Worker: deploy manual pelo mantenedor (painel da Cloudflare ou `wrangler`). Desde 2026-12-15 o `UPSTREAM` do Worker aponta para a função do Vercel `api/p.js` (a origem recusa IPs da Cloudflare); a origem real fica na variável `UPSTREAM` do Vercel (hoje ainda lida de `UPSTREAM_TESTE`, a renomear). Ver ARCHITECTURE.md.
+- Worker: deploy manual pelo mantenedor (painel da Cloudflare ou `wrangler`). Desde 2026-12-15 o `UPSTREAM` do Worker aponta para a função do Vercel `api/p.js` (a origem recusa pedidos com cabeçalhos de Worker da Cloudflare); a origem real fica na variável `UPSTREAM` do Vercel (hoje ainda lida de `UPSTREAM_TESTE`, a renomear). Ver ARCHITECTURE.md.
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
 - Linhas que o sistema de dados de Belém não liga à parada (ex.: Sideral na Gama Abreu) não aparecem na parada nem no Vem Busão (2026-11-09): é falha da fonte; o BusBus mostra o que a fonte devolve.
@@ -121,4 +121,4 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 - Pendências do documento: vistoria do R8 no aparelho (CI só prova que compila). AAB fora do escopo enquanto a Play estiver pausada.
 - Ferramenta temporária ativa: registro de diagnóstico (`src/modules/diag-log.js`, categoria em Ajustes › Diagnóstico, hooks em `app.js`, `test/diag-log.test.js`; tudo com `DIAG-TEMP`). Sai por inteiro antes do commit de release (o que gera nova build e nova vistoria).
 - Ferramenta temporária ativa também: `api/teste-origem.js` (`DIAG-TEMP`) e a variável `UPSTREAM_TESTE` do Vercel; saem antes do release. A função `api/p.js` hoje lê `UPSTREAM` ou, na falta, `UPSTREAM_TESTE`: criar a variável `UPSTREAM` no Vercel e tirar o fallback.
-- Problemas conhecidos: nenhum registrado. (2026-12-15: a origem recusa IPs da Cloudflare; contornado pela cadeia Worker → função do Vercel → origem, ver ARCHITECTURE.md.)
+- Problemas conhecidos: nenhum registrado. (2026-12-15: a origem recusa pedidos com cabeçalhos de Worker da Cloudflare; contornado pela cadeia Worker → função do Vercel → origem, ver ARCHITECTURE.md.)

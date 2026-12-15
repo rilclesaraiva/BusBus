@@ -1,5 +1,5 @@
 // Repasse da API de transporte, no Vercel (rota /api/p/..., ver rewrites em vercel.json) (região de São Paulo, ver vercel.json).
-// Por que existe: a API de origem passou a recusar (403) os pedidos que saem dos IPs da Cloudflare,
+// Por que existe: a API de origem passou a recusar (403) os pedidos de Workers da Cloudflare (cabeçalhos Cf-Worker, Cdn-Loop etc.),
 // mas aceita os do Vercel (teste de 2026-12-15). O Worker da Cloudflare continua sendo o endereço
 // que o app conhece e agora repassa para esta função, que fala com a origem.
 // Mesma lista fechada de caminhos do worker.js (matchAllowed); o endereço da origem vem da

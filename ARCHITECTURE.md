@@ -8,7 +8,7 @@ O build (`vite build`, com `vite-plugin-singlefile`) gera um único `dist/index.
 
 `worker.js` / `wrangler.toml` são o proxy em Cloudflare Workers que esconde a API real de dados de transporte e redireciona `/privacy` e `/terms` pras páginas legais. O deploy do Worker é manual, feito pelo mantenedor.
 
-Desde 2026-12-15 a API de origem recusa (403) os IPs da Cloudflare, então o Worker não fala mais com ela: o `UPSTREAM` do Worker aponta para a função do Vercel `api/p.js` (rota `/api/p/...`, com `rewrites` no `vercel.json`) (região `gru1`, ver `vercel.json`), que reaproveita a lista de caminhos do `worker.js` (`matchAllowed`) e fala com a origem pela variável `UPSTREAM` do Vercel. Cadeia: app → Worker → função do Vercel → origem. O app e os APKs antigos continuam apontando para o Worker, sem mudança.
+Desde 2026-12-15 a API de origem recusa (403) os pedidos que saem de um Worker da Cloudflare (por causa dos cabeçalhos que a Cloudflare acrescenta, ver `ACHADOS.md`), então o Worker não fala mais com ela: o `UPSTREAM` do Worker aponta para a função do Vercel `api/p.js` (rota `/api/p/...`, com `rewrites` no `vercel.json`) (região `gru1`, ver `vercel.json`), que reaproveita a lista de caminhos do `worker.js` (`matchAllowed`) e fala com a origem pela variável `UPSTREAM` do Vercel. Cadeia: app → Worker → função do Vercel → origem. O app e os APKs antigos continuam apontando para o Worker, sem mudança.
 
 Linhas fora do acervo de `itinerarios.js` caem no modo antigo (geocodificação reversa ao vivo) em `trip-planner.js`.
 

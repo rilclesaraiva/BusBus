@@ -51,7 +51,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **O proxy (Worker) só repassa os endereços que o app usa** (linhas, paradas, previsões, itinerários, paradas próximas), com números e coordenadas validados; qualquer outro caminho dá 404 e query extra é descartada. Antes ele repassava qualquer caminho à API de origem. **Precisa de deploy manual do Worker pra valer.**
 - Textos de lista vazia (busca, paradas, linhas, ônibus) passam a dizer o que fazer em seguida.
 - Ícones dos Ajustes ganham uma cor por categoria (roxo, azul, verde-água, rosa), com par próprio para tema claro e escuro.
-- **Cadeia do proxy**: o Worker da Cloudflare repassa para uma função do Vercel (`api/p.js`, região de São Paulo), que fala com a API de origem, porque a origem passou a devolver 403 para IPs da Cloudflare. Mesma lista fechada de caminhos (`matchAllowed`). `docs/privacy.md`, README e ARCHITECTURE atualizados no mesmo commit.
+- **Cadeia do proxy**: o Worker da Cloudflare repassa para uma função do Vercel (`api/p.js`, região de São Paulo), que fala com a API de origem, porque a origem passou a devolver 403 para pedidos de Workers da Cloudflare. Mesma lista fechada de caminhos (`matchAllowed`). `docs/privacy.md`, README e ARCHITECTURE atualizados no mesmo commit.
 
 ### Corrigido
 
