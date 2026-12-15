@@ -6,7 +6,6 @@
 // variável de ambiente UPSTREAM do Vercel (nunca fica no repositório).
 import { matchAllowed } from "../worker.js";
 
-const USER_AGENT = "BusBus/1.8 (+https://github.com/rilclesaraiva/BusBus)";
 
 function json(res, status, obj) {
   res.status(status).setHeader("Content-Type", "application/json");
@@ -37,7 +36,7 @@ export default async function handler(req, res) {
 
   try {
     const up = await fetch(base + pathname + query, {
-      headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+      headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(8000),
     });
     const body = await up.text();

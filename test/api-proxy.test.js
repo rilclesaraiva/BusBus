@@ -27,12 +27,12 @@ describe("função do Vercel que repassa para a origem", () => {
     vi.unstubAllGlobals();
   });
 
-  it("repassa um caminho permitido com User-Agent e devolve o corpo e o status da origem", async () => {
+  it("repassa um caminho permitido, sem identificar o BusBus, e devolve o corpo e o status da origem", async () => {
     const res = await call("/api/p/allLines/1224");
     expect(fetch).toHaveBeenCalledTimes(1);
     const [url, init] = fetch.mock.calls[0];
     expect(url).toBe("https://origem.exemplo/api/allLines/1224");
-    expect(init.headers["User-Agent"]).toMatch(/^BusBus\//);
+    expect(init.headers["User-Agent"]).toBeUndefined();
     expect(res.code).toBe(200);
     expect(res.body).toBe('[{"id":1}]');
   });

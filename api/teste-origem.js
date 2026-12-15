@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   }
   try {
     const r = await fetch(base + "/allLines/1224", {
-      headers: { Accept: "application/json", "User-Agent": "BusBus/1.8 (+https://github.com/rilclesaraiva/BusBus)" },
+      headers: { Accept: "application/json" },
     });
     const t = await r.text();
     res.status(200).json({ regiao: process.env.VERCEL_REGION || null, status: r.status, inicio: t.slice(0, 120) });
