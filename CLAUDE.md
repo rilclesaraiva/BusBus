@@ -114,6 +114,9 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 - Previsão estimada para linhas sem ligação à parada (2026-11-09): foi implementada e removida a pedido; ficou fora.
 - Doação ou pagamento dentro do app, inclusive modal do Pix e Buy Me a Coffee (2026-11-04): só o convite ao repositório.
 - Modal de licenças dentro do app (2026-11-27): licenças abrem no navegador, em `docs/licenses.md`.
+- App falando direto com a API de origem (2026-12-15): o endereço da origem não pode aparecer no código aberto (GPL-3.0) nem no APK; o mantenedor corre risco jurídico se expuser, e por isso o proxy é obrigatório. Fica fora, mesmo que a origem aceite apps nativos.
+- Contato com a M2M Control (2026-12-15): o mantenedor não quer procurar a empresa da API de origem.
+- Esconder os cabeçalhos de Worker da Cloudflare (socket cru) para voltar a falar direto da Cloudflare (2026-12-15): a IA não implementa; o caminho é o Vercel, com o Worker tentando a origem direto primeiro se o mantenedor aprovar o plano com reserva.
 
 ## Contexto atual
 - Foco: alinhamento à versão de 20/11/2026 do documento de estrutura (feito em `[Unreleased]`, sem versão nova; a foto do desenvolvedor fica no armazenamento do app e entra no backup do Android, o que o documento pede para evitar: sem solução simples, aceito; a próxima versão só com "confirmo release vX.Y.Z"; pelo `[Unreleased]` atual seria MINOR).
