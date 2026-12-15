@@ -4,7 +4,7 @@
 
 import L from "leaflet";
 import { state, CITY, isFavorite } from "./state.js";
-import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout, friendlyErrMsg } from "./utils.js";
+import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
 import { api } from "./api.js";
 import { pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon, clockIcon } from "./icons.js";
 import { getDepartureSchedule, fetchScheduledLinesAtStop } from "./api.js";
@@ -149,7 +149,7 @@ renderStopsListOnly();
 } catch(e){
 console.error("[BusBus] erro ao buscar paradas:", e);
 const list = el("stopList");
-const msg = isOfflineError(e) ? OFFLINE_MSG : ("Erro ao buscar paradas: " + errMsg(e));
+const msg = isOfflineError(e) ? OFFLINE_MSG : prefixedErrMsg("Erro ao buscar paradas: ", e);
 if(list) list.innerHTML = renderFavoritesSection() + statusHTML(msg, false, true, () => fetchStopsSilent());
 }
 }
@@ -398,7 +398,7 @@ return true;
 }catch(e){
 if(myToken !== navToken) return false;
 if(silent){ console.error("[BusBus] auto-update de linhas falhou:", e); return false; }
-render(`${statusHTML("Erro ao buscar linhas: " + friendlyErrMsg(e), false, true, () => selectStop(id))}`);
+render(`${statusHTML(prefixedErrMsg("Erro ao buscar linhas: ", e), false, true, () => selectStop(id))}`);
 return false;
 }
 }
@@ -483,7 +483,7 @@ if(myToken !== navToken) return; // checa de novo: outro await pode ter passado 
 startPolling();
 }catch(e){
 if(myToken !== navToken) return;
-render(`${statusHTML("Erro ao carregar a rota: " + friendlyErrMsg(e), false, true, () => selectLine(i))}`);
+render(`${statusHTML(prefixedErrMsg("Erro ao carregar a rota: ", e), false, true, () => selectLine(i))}`);
 }
 }
 

@@ -123,3 +123,25 @@ describe("dedupeBy", () => {
     expect(dedupeBy([], x => x)).toEqual([]);
   });
 });
+
+import { friendlyErrMsg, prefixedErrMsg, SOURCE_DOWN_MSG, isSourceDownError } from "../src/modules/utils.js";
+
+describe("erro do sistema de ônibus", () => {
+  const httpErr = status => Object.assign(new Error(`HTTP ${status}`), { status });
+  it("403, 429 e 5xx viram a frase amigável, sem número", () => {
+    for(const s of [403, 429, 500, 502, 503]){
+      expect(isSourceDownError(httpErr(s))).toBe(true);
+      expect(friendlyErrMsg(httpErr(s))).toBe(SOURCE_DOWN_MSG);
+      expect(friendlyErrMsg(httpErr(s))).not.toMatch(/\d{3}/);
+    }
+  });
+  it("outros erros mantêm o texto original", () => {
+    expect(isSourceDownError(httpErr(404))).toBe(false);
+    expect(friendlyErrMsg(httpErr(404))).toBe("HTTP 404");
+    expect(friendlyErrMsg(new Error("falhou"))).toBe("falhou");
+  });
+  it("prefixo some quando o sistema caiu e fica nos demais erros", () => {
+    expect(prefixedErrMsg("Erro ao buscar linhas: ", httpErr(403))).toBe(SOURCE_DOWN_MSG);
+    expect(prefixedErrMsg("Erro ao buscar linhas: ", new Error("falhou"))).toBe("Erro ao buscar linhas: falhou");
+  });
+});

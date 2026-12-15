@@ -10,7 +10,11 @@ const url = `${BASE}${path}`;
 // O tempo limite cobre a resposta inteira (cabeçalhos e corpo).
 return withTimeout(async signal => {
 const res = await fetchWithTimeout(url, { signal });
-if(!res.ok) throw new Error(`HTTP ${res.status}`);
+if(!res.ok){
+const err = new Error(`HTTP ${res.status}`);
+err.status = res.status;
+throw err;
+}
 return res.json();
 });
 }

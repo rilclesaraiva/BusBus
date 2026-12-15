@@ -3,7 +3,7 @@
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
 import { state } from "./state.js";
-import { el, jsStr, friendlyErrMsg, statusHTML, normalize, render, mapLoadingHTML } from "./utils.js";
+import { el, jsStr, friendlyErrMsg, prefixedErrMsg, statusHTML, normalize, render, mapLoadingHTML } from "./utils.js";
 import { pinIcon, clockIcon } from "./icons.js";
 import { ensureAllPoints, ensureAllLines, api } from "./api.js";
 import { CITY } from "./state.js";
@@ -254,7 +254,7 @@ if(myToken !== navToken) return;
 startPolling();
 }catch(e){
 if(myToken !== navToken) return;
-render(`${statusHTML("Não consegui carregar essa linha: " + friendlyErrMsg(e), false, true, () => searchSelectLine(lineId))}`);
+render(`${statusHTML(prefixedErrMsg("Não consegui carregar essa linha: ", e), false, true, () => searchSelectLine(lineId))}`);
 }
 }
 

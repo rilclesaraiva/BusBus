@@ -17,6 +17,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Na tela de uma parada, o botão de relógio mostra todas as linhas que passam ali, mesmo as sem ônibus rodando agora, e os horários de saída de cada uma.
 - A bolinha azul da sua localização não pula mais para a parada que você estava olhando quando volta para o mapa.
 - Paradas, linhas e ônibus voltaram a carregar: o serviço de dados deixou de aceitar um dos caminhos que o app usava, e o app passou a buscar por outro.
+- Quando o sistema de ônibus de Belém fica fora do ar, o app agora explica isso em vez de mostrar um número de erro.
 
 ### Adicionado
 
@@ -52,6 +53,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Textos de lista vazia (busca, paradas, linhas, ônibus) passam a dizer o que fazer em seguida.
 - Ícones dos Ajustes ganham uma cor por categoria (roxo, azul, verde-água, rosa), com par próprio para tema claro e escuro.
 - **Cadeia do proxy**: o Worker da Cloudflare repassa para uma função do Vercel (`api/p.js`, região de São Paulo), que fala com a API de origem, porque a origem passou a devolver 403 para pedidos de Workers da Cloudflare. Mesma lista fechada de caminhos (`matchAllowed`). `docs/privacy.md`, README e ARCHITECTURE atualizados no mesmo commit.
+- Erros 403, 429 e 5xx da API viram a mensagem "O sistema de ônibus de Belém não está respondendo agora" nas telas de paradas, linhas, rota e planejador; o código HTTP continua só no erro interno.
 
 ### Corrigido
 

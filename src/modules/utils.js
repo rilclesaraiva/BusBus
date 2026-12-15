@@ -118,8 +118,25 @@ return withTimeout(signal => fetch(url, { ...options, signal }), ms);
 
 export function isTimeoutError(e){ return !!e && e.name === "TimeoutError"; }
 
+// A resposta do sistema de ônibus (via Worker) veio com erro HTTP: a pessoa
+// não precisa ver "HTTP 403", só saber que o problema não é no celular dela.
+// O número continua na mensagem do erro (e no console) pra diagnóstico.
+export const SOURCE_DOWN_MSG = "O sistema de ônibus de Belém não está respondendo agora. O problema não é no seu celular, tente de novo daqui a pouco.";
+
+export function isSourceDownError(e){
+return !!e && typeof e.status === "number" && (e.status === 403 || e.status === 429 || e.status >= 500);
+}
+
+// Prefixo + erro; quando o sistema de ônibus caiu a frase já é completa e
+// o prefixo ("Erro ao buscar…") só atrapalharia.
+export function prefixedErrMsg(prefix, e){
+return isSourceDownError(e) ? SOURCE_DOWN_MSG : prefix + friendlyErrMsg(e);
+}
+
 export function friendlyErrMsg(e){
-return isOfflineError(e) ? OFFLINE_MSG : errMsg(e);
+if(isOfflineError(e)) return OFFLINE_MSG;
+if(isSourceDownError(e)) return SOURCE_DOWN_MSG;
+return errMsg(e);
 }
 
 // Rolagem animada até o topo, usada pelo atalho "tocar na aba em que já

@@ -4,7 +4,7 @@
 
 import L from "leaflet";
 import { state, CITY } from "./state.js";
-import { el, jsStr, pick, statusHTML, errMsg, metersBetween, bearingBetween, mapLoadingHTML, friendlyErrMsg } from "./utils.js";
+import { el, jsStr, pick, statusHTML, errMsg, metersBetween, bearingBetween, mapLoadingHTML, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
 import { walkIcon, busIcon, locIcon } from "./icons.js";
 import { api, getPatternSegments, fetchLinesAtStop, fetchScheduledLinesAtStop, ensureAllPoints, ensureAllLines, nominatimReverse, nominatimSearch, patternCache } from "./api.js";
 import { addBaseMapLayers, updateCompassIcon, resetOrientation } from "./map.js";
@@ -661,6 +661,6 @@ if(myToken !== navToken) return;
 startPolling();
 }catch(e){
 if(myToken !== navToken) return;
-render(`${statusHTML("Erro ao carregar essa linha: " + friendlyErrMsg(e), false, true, () => openLegLive(stopId, stopLat, stopLng, stopName, busServiceId, patternId))}`);
+render(`${statusHTML(prefixedErrMsg("Erro ao carregar essa linha: ", e), false, true, () => openLegLive(stopId, stopLat, stopLng, stopName, busServiceId, patternId))}`);
 }
 }
