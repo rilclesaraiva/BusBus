@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import handler from "../api/p/[...path].js";
+import handler from "../api/p.js";
 
 function fakeRes() {
   const r = { code: 200, headers: {}, body: null };
@@ -8,7 +8,10 @@ function fakeRes() {
   r.send = (b) => ((r.body = b), r);
   return r;
 }
+// Imita o que o rewrite do vercel.json entrega à função: /api/p/<caminho>?x=1 vira /api/p?path=<caminho>&x=1
 const call = (url, method = "GET") => {
+  const [pathPart, qs] = url.replace(/^\/api\/p\//, "").split("?");
+  url = "/api/p?path=" + pathPart + (qs ? "&" + qs : "");
   const res = fakeRes();
   return handler({ method, url }, res).then(() => res);
 };

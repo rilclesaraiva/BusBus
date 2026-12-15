@@ -1,10 +1,10 @@
-// Repasse da API de transporte, no Vercel (região de São Paulo, ver vercel.json).
+// Repasse da API de transporte, no Vercel (rota /api/p/..., ver rewrites em vercel.json) (região de São Paulo, ver vercel.json).
 // Por que existe: a API de origem passou a recusar (403) os pedidos que saem dos IPs da Cloudflare,
 // mas aceita os do Vercel (teste de 2026-12-15). O Worker da Cloudflare continua sendo o endereço
 // que o app conhece e agora repassa para esta função, que fala com a origem.
 // Mesma lista fechada de caminhos do worker.js (matchAllowed); o endereço da origem vem da
 // variável de ambiente UPSTREAM do Vercel (nunca fica no repositório).
-import { matchAllowed } from "../../worker.js";
+import { matchAllowed } from "../worker.js";
 
 const USER_AGENT = "BusBus/1.8 (+https://github.com/rilclesaraiva/BusBus)";
 
@@ -20,8 +20,9 @@ export default async function handler(req, res) {
   const base = process.env.UPSTREAM || process.env.UPSTREAM_TESTE;
   if (!base) return json(res, 500, { error: "upstream_not_configured" });
 
+  // O vercel.json reescreve /api/p/<caminho> para /api/p?path=<caminho>.
   const url = new URL(req.url, "http://localhost");
-  const pathname = url.pathname.replace(/^\/api\/p/, "");
+  const pathname = "/" + (url.searchParams.get("path") || "");
   const allowed = matchAllowed(pathname);
   if (!allowed) return json(res, 404, { error: "not_found" });
 

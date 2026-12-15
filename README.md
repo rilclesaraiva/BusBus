@@ -49,7 +49,7 @@ BusBus é um projeto pessoal e independente, feito por [rilclesaraiva](https://g
 
 ## ⚙️ Como funciona
 
-O app nunca fala direto com a API de dados de transporte. Todas as chamadas passam por um proxy próprio: um Worker na Cloudflare (`worker.js`) que repassa para uma função no Vercel, em São Paulo (`api/p/`), que fala com a API (a origem recusa os IPs da Cloudflare, mas aceita os do Vercel). Esse proxy:
+O app nunca fala direto com a API de dados de transporte. Todas as chamadas passam por um proxy próprio: um Worker na Cloudflare (`worker.js`) que repassa para uma função no Vercel, em São Paulo (`api/p.js`), que fala com a API (a origem recusa os IPs da Cloudflare, mas aceita os do Vercel). Esse proxy:
 
 - Esconde o endereço real da API (guardado como *Secret* no painel do Cloudflare e como variável de ambiente no Vercel, nunca neste repositório);
 - Redireciona os links antigos da política de privacidade para a página atual (as páginas legais ficam em `docs/`, no GitHub Pages);
@@ -118,7 +118,7 @@ BusBus/
 ├── android/                 # projeto Android nativo (Capacitor) que empacota o site
 ├── test/                    # testes automatizados (Vitest)
 ├── worker.js                # proxy em Cloudflare Workers que protege a API
-├── api/p/                   # função do Vercel que fala com a API de origem (e testes DIAG-TEMP)
+├── api/p.js                 # função do Vercel que fala com a API de origem (e testes DIAG-TEMP)
 │                            # de dados de transporte e serve a política de
 │                            # privacidade
 ├── wrangler.toml            # configuração de deploy do Worker
