@@ -16,6 +16,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Novo botão de relógio ao lado do "i" mostra a grade de horários da linha, mesmo quando há ônibus rodando.
 - Na tela de uma parada, o botão de relógio mostra todas as linhas que passam ali, mesmo as sem ônibus rodando agora, e os horários de saída de cada uma.
 - A bolinha azul da sua localização não pula mais para a parada que você estava olhando quando volta para o mapa.
+- Paradas, linhas e ônibus voltaram a carregar: o serviço de dados deixou de aceitar um dos caminhos que o app usava, e o app passou a buscar por outro.
 
 ### Adicionado
 
@@ -50,6 +51,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **O proxy (Worker) só repassa os endereços que o app usa** (linhas, paradas, previsões, itinerários, paradas próximas), com números e coordenadas validados; qualquer outro caminho dá 404 e query extra é descartada. Antes ele repassava qualquer caminho à API de origem. **Precisa de deploy manual do Worker pra valer.**
 - Textos de lista vazia (busca, paradas, linhas, ônibus) passam a dizer o que fazer em seguida.
 - Ícones dos Ajustes ganham uma cor por categoria (roxo, azul, verde-água, rosa), com par próprio para tema claro e escuro.
+- **Cadeia do proxy**: o Worker da Cloudflare repassa para uma função do Vercel (`api/p/[...path].js`, região de São Paulo), que fala com a API de origem, porque a origem passou a devolver 403 para IPs da Cloudflare. Mesma lista fechada de caminhos (`matchAllowed`). `docs/privacy.md`, README e ARCHITECTURE atualizados no mesmo commit.
 
 ### Corrigido
 

@@ -100,7 +100,7 @@ Veja [`ARCHITECTURE.md`](ARCHITECTURE.md): visão geral do build e do Worker e o
 
 ## Deploy
 - Site: `https://bus-bus-qdmb.vercel.app` (projeto Vercel `bus-bus-qdmb`, time `saraivainspaces-projects`), deploy automático a cada push na `main`.
-- Worker: deploy manual pelo mantenedor (painel da Cloudflare ou `wrangler`).
+- Worker: deploy manual pelo mantenedor (painel da Cloudflare ou `wrangler`). Desde 2026-12-15 o `UPSTREAM` do Worker aponta para a função do Vercel `api/p/` (a origem recusa IPs da Cloudflare); a origem real fica na variável `UPSTREAM` do Vercel (hoje ainda lida de `UPSTREAM_TESTE`, a renomear). Ver ARCHITECTURE.md.
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
 - Linhas que o sistema de dados de Belém não liga à parada (ex.: Sideral na Gama Abreu) não aparecem na parada nem no Vem Busão (2026-11-09): é falha da fonte; o BusBus mostra o que a fonte devolve.
