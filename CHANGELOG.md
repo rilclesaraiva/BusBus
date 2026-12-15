@@ -31,6 +31,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Foco por ônibus na lista de veículos (segue só o escolhido) e botão de grade de horários (modal) na lista de veículos e nos resultados da busca.
 - Botão de horários no cabeçalho da parada: lista todas as linhas cadastradas pra parada (ao vivo ou não) e abre a grade de partidas de cada uma; substitui os relógios por linha.
 - Registro de diagnóstico temporário agora também anota eventos de foco da barra de pesquisa e do teclado (para achar o defeito do teclado que abre e fecha). Sai antes do release.
+- **Teste temporário da origem (`api/teste-origem.js`, `DIAG-TEMP`)**: função no Vercel (região de São Paulo) que testa se a API de origem aceita pedidos vindos de lá, já que ela passou a devolver 403 para o Worker da Cloudflare. O endereço fica na variável `UPSTREAM_TESTE` do Vercel, fora do código. Sai antes do release.
 
 ### Alterado
 

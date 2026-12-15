@@ -173,7 +173,7 @@ jobs:
       - name: Recusar release com ferramenta temporária de diagnóstico
         if: steps.v.outputs.publish == 'true'
         run: |
-          if grep -rIn "DIAG-TEMP" src test index.html README.md docs; then
+          if grep -rIn "DIAG-TEMP" src test api index.html README.md docs; then
             echo "::error::Sobrou ferramenta temporária (DIAG-TEMP) no código: remova antes do release."; exit 1
           fi
 

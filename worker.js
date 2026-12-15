@@ -39,6 +39,7 @@
 // os links de versões antigas do app.
 const PRIVACY_URL = "https://rilclesaraiva.github.io/BusBus/privacy";
 const TERMS_URL = "https://rilclesaraiva.github.io/BusBus/terms";
+const USER_AGENT = "BusBus/1.8 (+https://github.com/rilclesaraiva/BusBus)";
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
@@ -137,7 +138,9 @@ export default {
 
     try {
       const upstreamRes = await fetch(upstreamUrl, {
-        headers: { "Accept": "application/json" },
+        // User-Agent que diz quem está chamando (sem fingir ser navegador nem
+        // outro app): a origem passou a recusar pedidos sem identificação.
+        headers: { "Accept": "application/json", "User-Agent": USER_AGENT },
         // Cache bem curto na borda da Cloudflare: alivia carga na API de
         // origem sem deixar os dados "velhos" pro usuário (ônibus se move
         // rápido, então o cache não pode durar muito).
