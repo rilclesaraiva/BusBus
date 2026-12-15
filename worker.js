@@ -34,11 +34,35 @@
 // O que de fato protege a API real é o Secret UPSTREAM (nunca aparece no
 // código, nem no APK, nem no GitHub) — isso continua intacto.
 
+// Como fala com a origem: por socket TCP (worker-socket.js), e não por fetch().
+// O fetch() de um Worker leva sempre os cabeçalhos da Cloudflare (Cf-Worker,
+// Cdn-Loop etc.), e a origem recusa (403) pedidos com eles; ver ACHADOS.md.
+import { rawFetchText } from "./worker-socket.js";
+
 // As páginas legais (política de privacidade e termos de uso) ficam em docs/
 // e são publicadas no GitHub Pages. O Worker só redireciona, pra manter vivos
 // os links de versões antigas do app.
 const PRIVACY_URL = "https://rilclesaraiva.github.io/BusBus/privacy";
 const TERMS_URL = "https://rilclesaraiva.github.io/BusBus/terms";
+
+// Cache curto na memória do Worker (por instância), pra aliviar a carga na API de
+// origem sem deixar os dados "velhos" (ônibus se move rápido). Só guarda resposta 200.
+// Não existe cache de borda aqui: o socket não passa pela Cache API.
+const CACHE_TTL_MS = 5000;
+const CACHE_MAX = 200;
+const cache = new Map();
+function cacheGet(key) {
+  const hit = cache.get(key);
+  if (!hit) return null;
+  if (hit.exp < Date.now()) { cache.delete(key); return null; }
+  return hit.val;
+}
+function cacheSet(key, val) {
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
+  cache.set(key, { exp: Date.now() + CACHE_TTL_MS, val });
+}
+export function clearCache() { cache.clear(); }
+
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
@@ -136,21 +160,14 @@ export default {
     const upstreamUrl = env.UPSTREAM + url.pathname + query;
 
     try {
-      const upstreamRes = await fetch(upstreamUrl, {
-        headers: { "Accept": "application/json" },
-        // Cache bem curto na borda da Cloudflare: alivia carga na API de
-        // origem sem deixar os dados "velhos" pro usuário (ônibus se move
-        // rápido, então o cache não pode durar muito).
-        cf: { cacheTtl: 5, cacheEverything: true },
-      });
-
-      const body = await upstreamRes.text();
-      return new Response(body, {
-        status: upstreamRes.status,
-        headers: {
-          ...cors,
-          "Content-Type": upstreamRes.headers.get("Content-Type") || "application/json",
-        },
+      let res = cacheGet(upstreamUrl);
+      if (!res) {
+        res = await rawFetchText(upstreamUrl, { "Accept": "application/json" });
+        if (res.status === 200) cacheSet(upstreamUrl, res);
+      }
+      return new Response(res.text, {
+        status: res.status,
+        headers: { ...cors, "Content-Type": res.contentType },
       });
     } catch (e) {
       return new Response(JSON.stringify({ error: "upstream_unreachable" }), {

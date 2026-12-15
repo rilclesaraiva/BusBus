@@ -33,7 +33,6 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Foco por ônibus na lista de veículos (segue só o escolhido) e botão de grade de horários (modal) na lista de veículos e nos resultados da busca.
 - Botão de horários no cabeçalho da parada: lista todas as linhas cadastradas pra parada (ao vivo ou não) e abre a grade de partidas de cada uma; substitui os relógios por linha.
 - Registro de diagnóstico temporário agora também anota eventos de foco da barra de pesquisa e do teclado (para achar o defeito do teclado que abre e fecha). Sai antes do release.
-- **Teste temporário da origem (`api/teste-origem.js`, `DIAG-TEMP`)**: função no Vercel (região de São Paulo) que testa se a API de origem aceita pedidos vindos de lá, já que ela passou a devolver 403 para o Worker da Cloudflare. O endereço fica na variável `UPSTREAM_TESTE` do Vercel, fora do código. Sai antes do release.
 
 ### Alterado
 
@@ -52,11 +51,12 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **O proxy (Worker) só repassa os endereços que o app usa** (linhas, paradas, previsões, itinerários, paradas próximas), com números e coordenadas validados; qualquer outro caminho dá 404 e query extra é descartada. Antes ele repassava qualquer caminho à API de origem. **Precisa de deploy manual do Worker pra valer.**
 - Textos de lista vazia (busca, paradas, linhas, ônibus) passam a dizer o que fazer em seguida.
 - Ícones dos Ajustes ganham uma cor por categoria (roxo, azul, verde-água, rosa), com par próprio para tema claro e escuro.
-- **Cadeia do proxy**: o Worker da Cloudflare repassa para uma função do Vercel (`api/p.js`, região de São Paulo), que fala com a API de origem, porque a origem passou a devolver 403 para pedidos de Workers da Cloudflare. Mesma lista fechada de caminhos (`matchAllowed`). `docs/privacy.md`, README e ARCHITECTURE atualizados no mesmo commit.
+- **Proxy sem Vercel no meio**: o Worker da Cloudflare agora fala com a API de origem por socket TCP (`worker-socket.js`, `connect()` de `cloudflare:sockets`), escrevendo o pedido HTTP à mão só com `Accept`, porque a origem recusa (403) `fetch()` de Worker (cabeçalhos `Cf-*` e `Cdn-Loop` que a Cloudflare acrescenta e o código não remove). A função do Vercel (`api/p.js`), a de teste (`api/teste-origem.js`), o `vercel.json` e o teste `api-proxy` foram removidos; o Vercel só serve o site. O cache de 5 s passou a ser na memória do Worker (o socket não passa pelo cache da Cloudflare). `docs/privacy.md`, README e ARCHITECTURE atualizados no mesmo commit. **Precisa de deploy manual do Worker e da troca do Secret `UPSTREAM` para valer (ordem no CLAUDE.md, seção Deploy).**
 - Erros 403, 429 e 5xx da API viram a mensagem "O sistema de ônibus de Belém não está respondendo agora" nas telas de paradas, linhas, rota e planejador; o código HTTP continua só no erro interno.
 
 ### Corrigido
 
+- **README dizia que dava pra salvar e restaurar backup em "Ajustes › Seus dados"**, mas essa função foi removida em 2026-11-27; a frase saiu.
 - **Telas não ficam mais "carregando" pra sempre com rede ruim**: toda consulta à rede (dados de ônibus, busca de endereço, clima, localização aproximada, atualização e foto do desenvolvedor) agora tem tempo limite de 10 segundos e mostra "A conexão demorou demais. Tente de novo." em vez de esperar sem fim.
 - Campo de busca perde o foco ao tocar fora dele ou quando o teclado fecha; rolar a tela não tira o foco e o toque não é consumido.
 - Se o relógio do aparelho voltar no tempo, a foto do desenvolvedor e a checagem de atualização não ficam mais travadas esperando um horário que já passou.

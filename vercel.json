@@ -1,6 +1,0 @@
-{
-  "regions": ["gru1"],
-  "rewrites": [
-    { "source": "/api/p/:path*", "destination": "/api/p?path=:path*" }
-  ]
-}

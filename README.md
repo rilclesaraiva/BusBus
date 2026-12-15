@@ -49,11 +49,12 @@ BusBus é um projeto pessoal e independente, feito por [rilclesaraiva](https://g
 
 ## ⚙️ Como funciona
 
-O app nunca fala direto com a API de dados de transporte. Todas as chamadas passam por um proxy próprio: um Worker na Cloudflare (`worker.js`) que repassa para uma função no Vercel, em São Paulo (`api/p.js`), que fala com a API (a origem recusa pedidos que trazem os cabeçalhos de Worker da Cloudflare, mas aceita os do Vercel). Esse proxy:
+O app nunca fala direto com a API de dados de transporte. Todas as chamadas passam por um proxy próprio: um Worker na Cloudflare (`worker.js`) que fala com a API por socket TCP (`worker-socket.js`), porque o `fetch()` de um Worker leva cabeçalhos da Cloudflare que a origem recusa. Esse proxy:
 
-- Esconde o endereço real da API (guardado como *Secret* no painel do Cloudflare e como variável de ambiente no Vercel, nunca neste repositório);
+- Esconde o endereço real da API (guardado como *Secret* no painel do Cloudflare, nunca neste repositório);
+- Só repassa os caminhos que o app usa (lista fechada, com números e coordenadas validados);
 - Redireciona os links antigos da política de privacidade para a página atual (as páginas legais ficam em `docs/`, no GitHub Pages);
-- Faz cache curto (5s) na borda da Cloudflare pra aliviar a carga na API de origem sem deixar os dados desatualizados.
+- Faz cache curto (5s) na memória do Worker pra aliviar a carga na API de origem sem deixar os dados desatualizados.
 
 ## 🙏 Dados e serviços de terceiros
 
@@ -67,7 +68,7 @@ O BusBus é construído sobre serviços gratuitos e de código aberto. A lista c
 
 ## 🔒 Privacidade e permissões
 
-O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); se o GPS falhar, o ipapi.co estima um local aproximado pelo seu IP. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho (dá pra salvar e restaurar um backup deles em Ajustes › Seus dados; o arquivo vai só pra onde você escolher). A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
+O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); se o GPS falhar, o ipapi.co estima um local aproximado pelo seu IP. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho. A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
 
 ## 🤖 Feito com apoio de IA ("vibe coding")
 
@@ -118,7 +119,7 @@ BusBus/
 ├── android/                 # projeto Android nativo (Capacitor) que empacota o site
 ├── test/                    # testes automatizados (Vitest)
 ├── worker.js                # proxy em Cloudflare Workers que protege a API
-├── api/p.js                 # função do Vercel que fala com a API de origem (e testes DIAG-TEMP)
+├── worker-socket.js         # cliente HTTP por socket TCP que o Worker usa pra falar com a API
 │                            # de dados de transporte e serve a política de
 │                            # privacidade
 ├── wrangler.toml            # configuração de deploy do Worker

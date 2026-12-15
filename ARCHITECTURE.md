@@ -6,9 +6,9 @@ Arquitetura e decisões do projeto. O `CLAUDE.md` guarda só as regras e o conte
 
 O build (`vite build`, com `vite-plugin-singlefile`) gera um único `dist/index.html` autocontido. Esse arquivo é o site (deploy automático no Vercel a cada push na `main`) e também o que o Capacitor empacota no APK Android.
 
-`worker.js` / `wrangler.toml` são o proxy em Cloudflare Workers que esconde a API real de dados de transporte e redireciona `/privacy` e `/terms` pras páginas legais. O deploy do Worker é manual, feito pelo mantenedor.
+`worker.js` / `worker-socket.js` / `wrangler.toml` são o proxy em Cloudflare Workers que esconde a API real de dados de transporte e redireciona `/privacy` e `/terms` pras páginas legais. O deploy do Worker é manual, feito pelo mantenedor.
 
-Desde 2026-12-15 a API de origem recusa (403) os pedidos que saem de um Worker da Cloudflare (por causa dos cabeçalhos que a Cloudflare acrescenta, ver `ACHADOS.md`), então o Worker não fala mais com ela: o `UPSTREAM` do Worker aponta para a função do Vercel `api/p.js` (rota `/api/p/...`, com `rewrites` no `vercel.json`) (região `gru1`, ver `vercel.json`), que reaproveita a lista de caminhos do `worker.js` (`matchAllowed`) e fala com a origem pela variável `UPSTREAM` do Vercel. Cadeia: app → Worker → função do Vercel → origem. O app e os APKs antigos continuam apontando para o Worker, sem mudança.
+Desde 2026-12-15 a API de origem recusa (403) os pedidos feitos com `fetch()` de um Worker da Cloudflare, por causa dos cabeçalhos que a Cloudflare acrescenta e que o código não consegue remover (`Cf-Worker`, `Cdn-Loop` etc., ver `ACHADOS.md`). Por isso o Worker não usa `fetch()` para falar com a origem: `worker-socket.js` abre um socket TCP (`connect()` de `cloudflare:sockets`) e escreve o pedido HTTP/1.1 à mão, só com o cabeçalho `Accept` (e `Host`). Cadeia: app → Worker → origem. O `UPSTREAM` do Worker é o endereço da origem (Secret), e o app e os APKs antigos continuam apontando para o Worker, sem mudança. O cache de 5 s é na memória do Worker (por instância), porque o socket não passa pelo cache da Cloudflare. Uma função do Vercel (`api/p.js`) fez esse papel de 2026-12-15 até ser removida; o Vercel só serve o site.
 
 Linhas fora do acervo de `itinerarios.js` caem no modo antigo (geocodificação reversa ao vivo) em `trip-planner.js`.
 

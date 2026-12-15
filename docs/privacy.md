@@ -6,17 +6,17 @@ permalink: /privacy
 
 # Política de Privacidade — BusBus
 
-Última atualização: 27 de novembro de 2026
+Última atualização: 15 de dezembro de 2026
 
 O BusBus é um app gratuito e independente de rastreamento de ônibus de Belém (PA), feito por uma única pessoa (rilclesaraiva) como projeto pessoal. Esta página descreve, de forma direta, tudo o que o app envia pela rede e o que fica guardado no seu aparelho. O código do app e do proxy é aberto: [github.com/rilclesaraiva/BusBus](https://github.com/rilclesaraiva/BusBus).
 
 ## Localização
 
-O BusBus pede permissão de localização só pra mostrar no mapa as paradas e ônibus mais próximos de você e calcular distâncias. Pra isso, **a sua posição é enviada** ao proxy do BusBus e ao serviço de previsão do tempo (detalhes abaixo). O código do proxy (público, em `worker.js` e `api/p.js`) só repassa a consulta e devolve a resposta, e não grava a posição. Se você negar ou desativar a permissão, o app continua funcionando, só não consegue mostrar automaticamente o que está perto.
+O BusBus pede permissão de localização só pra mostrar no mapa as paradas e ônibus mais próximos de você e calcular distâncias. Pra isso, **a sua posição é enviada** ao proxy do BusBus e ao serviço de previsão do tempo (detalhes abaixo). O código do proxy (público, em `worker.js` e `worker-socket.js`) só repassa a consulta e devolve a resposta, e não grava a posição. Se você negar ou desativar a permissão, o app continua funcionando, só não consegue mostrar automaticamente o que está perto.
 
 ## Pra quem vai o quê
 
-- **Proxy do BusBus (Cloudflare Workers e Vercel):** recebe a sua posição (latitude e longitude) ao buscar paradas próximas, além dos códigos das linhas e paradas que você abre, e repassa essas consultas ao serviço de dados de transporte público de Belém. A consulta passa primeiro pelo Worker na Cloudflare e depois por uma função no Vercel (região de São Paulo), que fala com o serviço de transporte. A Cloudflare pode manter uma cópia da resposta por até 5 segundos e, como hospedagem, processa o endereço IP das conexões segundo a política dela. O Vercel, como hospedagem, pode registrar as chamadas da função (a posição vai no endereço da consulta) em registros temporários, segundo a política dele.
+- **Proxy do BusBus (Cloudflare Workers):** recebe a sua posição (latitude e longitude) ao buscar paradas próximas, além dos códigos das linhas e paradas que você abre, e repassa essas consultas ao serviço de dados de transporte público de Belém. O Worker guarda a resposta na memória por até 5 segundos (não grava em disco) e, como hospedagem, a Cloudflare processa o endereço IP das conexões segundo a política dela.
 - **Open-Meteo (previsão do tempo):** recebe a latitude e a longitude da sua posição atual (ou da última conhecida) pra devolver a previsão local, além do seu IP, como qualquer site.
 - **ipapi.co:** só quando o GPS falha ou é negado e não há posição salva: recebe o seu IP pra estimar um local aproximado.
 - **OpenStreetMap, Photon (Komoot) e Nominatim:** o mapa é desenhado com imagens baixadas do servidor de mapas do OpenStreetMap, que vê o seu IP e a região do mapa que você está olhando. Na busca de endereços do planejador de rota, o texto que você digita (junto com um ponto fixo no centro de Belém, não a sua posição) vai pro Photon e pro Nominatim. O Nominatim também recebe pontos do traçado de algumas linhas (não a sua posição) pra descobrir nomes de ruas.
