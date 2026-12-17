@@ -62,6 +62,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Se o relógio do aparelho voltar no tempo, a foto do desenvolvedor e a checagem de atualização não ficam mais travadas esperando um horário que já passou.
 - Teclado da busca abria e fechava na hora e depois não abria mais: a detecção de teclado fechando confundia as alturas intermediárias da abertura com um fechamento (achado pelo registro de diagnóstico).
 - Ao recriar o mapa com o enquadramento anterior restaurado, a bolinha de localização nascia no centro restaurado (uma parada distante) e só voltava ao lugar certo no próximo sinal de GPS; agora nasce na posição real.
+- README: tirada a menção a backup (recurso que já saiu do app) e o detalhe de como a origem trata pedidos de Worker; acrescentado aviso de que os dados de ônibus vêm de terceiro sem vínculo.
 
 ## [1.8.0] — 2026-11-06
 

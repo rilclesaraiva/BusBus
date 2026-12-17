@@ -15,7 +15,7 @@ Rastreamento de ônibus em tempo real para Belém (PA) — de graça, sem anúnc
 
 </div>
 
-BusBus é um projeto pessoal e independente, feito por [rilclesaraiva](https://github.com/rilclesaraiva). Não tem vínculo com nenhuma operadora de transporte ou órgão público — existe pelo direito de quem mora e trabalha em Belém de saber quando o próximo ônibus chega.
+BusBus é um projeto pessoal e independente, feito por [rilclesaraiva](https://github.com/rilclesaraiva). Não tem vínculo com nenhuma operadora de transporte ou órgão público — existe pelo direito de quem mora e trabalha em Belém de saber quando o próximo ônibus chega. Os dados de ônibus em tempo real vêm de um serviço de terceiros, sem vínculo nem endosso dele com o BusBus; o app mostra o que esse serviço devolve, sem garantia de que esteja disponível ou correto.
 
 ## 📱 Capturas de tela
 
@@ -49,9 +49,9 @@ BusBus é um projeto pessoal e independente, feito por [rilclesaraiva](https://g
 
 ## ⚙️ Como funciona
 
-O app nunca fala direto com a API de dados de transporte. Todas as chamadas passam por um proxy próprio: um Worker na Cloudflare (`worker.js`) que fala com a API por socket TCP (`worker-socket.js`), porque o `fetch()` de um Worker leva cabeçalhos da Cloudflare que a origem recusa. Esse proxy:
+O app nunca fala direto com a API de dados de transporte. Todas as chamadas passam por um proxy próprio, um Worker na Cloudflare (`worker.js`), que repassa os pedidos para a API. Esse proxy:
 
-- Esconde o endereço real da API (guardado como *Secret* no painel do Cloudflare, nunca neste repositório);
+- Mantém o endereço da API fora do código (guardado como *Secret* no painel do Cloudflare, nunca neste repositório);
 - Só repassa os caminhos que o app usa (lista fechada, com números e coordenadas validados);
 - Redireciona os links antigos da política de privacidade para a página atual (as páginas legais ficam em `docs/`, no GitHub Pages);
 - Faz cache curto (5s) na memória do Worker pra aliviar a carga na API de origem sem deixar os dados desatualizados.
@@ -119,9 +119,7 @@ BusBus/
 ├── android/                 # projeto Android nativo (Capacitor) que empacota o site
 ├── test/                    # testes automatizados (Vitest)
 ├── worker.js                # proxy em Cloudflare Workers que protege a API
-├── worker-socket.js         # cliente HTTP por socket TCP que o Worker usa pra falar com a API
-│                            # de dados de transporte e serve a política de
-│                            # privacidade
+├── worker-socket.js         # cliente HTTP usado pelo Worker para falar com a API de dados de transporte
 ├── wrangler.toml            # configuração de deploy do Worker
 ├── .github/workflows/ci.yml # testes, build do APK e publicação de versões
 ├── CLAUDE.md                # regras que a IA segue neste projeto
