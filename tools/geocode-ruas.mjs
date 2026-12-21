@@ -6,6 +6,7 @@ import fs from "node:fs";
 import { ROUTE_STREETS } from "../src/modules/itinerarios.js";
 
 const OUT = "data/ruas-geo.json";
+fs.mkdirSync("data", { recursive: true });
 const UA = "BusBus-geocode/1.0 (https://github.com/rilclesaraiva/BusBus)";
 const norm = s => s.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
 
