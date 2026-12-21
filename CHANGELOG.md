@@ -18,6 +18,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - A bolinha azul da sua localização não pula mais para a parada que você estava olhando quando volta para o mapa.
 - Paradas, linhas e ônibus voltaram a carregar: o serviço de dados deixou de aceitar um dos caminhos que o app usava, e o app passou a buscar por outro.
 - Quando o sistema de ônibus de Belém fica fora do ar, o app agora explica isso em vez de mostrar um número de erro.
+- Quando o sistema de ônibus recusa os pedidos, o app espera um pouco antes de tentar de novo (5 s, depois 10 s, 20 s, até 1 min), em vez de insistir várias vezes por segundo.
 
 ### Adicionado
 
@@ -26,16 +27,15 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - **`docs/licenses.md`** (página "Licenças e atribuições" no GitHub Pages): a licença GPL-3.0 do BusBus, as bibliotecas incluídas no app e os serviços e dados de terceiros usados.
 - **Passo "Postar o erro no commit" no CI**: se o build falhar, o workflow comenta o erro no commit (a sessão da IA não consegue ler os logs do Actions).
 - Botão "Tentar de novo" nas telas de erro (paradas, linhas, rota, busca e planejador); mensagens de erro agora dizem quando foi falta de conexão ou demora.
-- Registro de diagnóstico temporário (Ajustes › Diagnóstico): liga/desliga, compartilha e limpa o registro de erros do app, sem gravar posições. Ferramenta de teste: sai antes do release.
 - Seção "Para quem usa" no CHANGELOG (frases simples sobre o que muda pra quem usa o app, sempre no topo) e teste que confere; regra no CLAUDE.md.
 - Acessibilidade: `a11y.js` (papel de botão, foco e Enter/Espaço em elementos clicáveis que não são <button>, aria-label a partir do title), aria-current na navegação, role de diálogo nos painéis, aria-live nos avisos, `prefers-reduced-motion` (CSS, rolagem e animações do Leaflet) e foco visível.
 - `ACHADOS.md` (hipóteses e observações de estrutura, sem agir sobre elas), seção "Comportamentos em detalhe" e "Pontos de atenção" no `ARCHITECTURE.md`, testes da camada de API e da deduplicação de linhas, e o passo `gradle/actions/setup-gradle@v6` no CI.
 - Foco por ônibus na lista de veículos (segue só o escolhido) e botão de grade de horários (modal) na lista de veículos e nos resultados da busca.
 - Botão de horários no cabeçalho da parada: lista todas as linhas cadastradas pra parada (ao vivo ou não) e abre a grade de partidas de cada uma; substitui os relógios por linha.
-- Registro de diagnóstico temporário agora também anota eventos de foco da barra de pesquisa e do teclado (para achar o defeito do teclado que abre e fecha). Sai antes do release.
 
 ### Alterado
 
+- **Espera entre tentativas** (`src/modules/api.js`): depois de uma resposta 403, 429, 502, 503 ou 504, `api()` pausa 5 s, dobrando a cada falha seguida até 60 s, e devolve o mesmo erro sem ir à rede durante a pausa; resposta boa zera a espera; erros de uma rota só (404, 500) não pausam as outras. Pedidos iguais em andamento viram um só. Antes, a origem recusando gerava cerca de 8 pedidos iguais em 2 s. Testes em `test/api.test.js`.
 - **Tela inicial de Ajustes só com categorias** (Aparência, Mapa e navegação, Atualizações) e o bloco "Sobre o BusBus"; cada categoria abre numa subtela com botão voltar. Nada mudou nas opções em si.
 - **Sobre**: o Desenvolvedor ganhou a foto do perfil do GitHub e o país (Brasil). A foto guardada aparece na hora; o GitHub é consultado no máximo uma vez por semana, com ETag, e, sem foto guardada, uma nova tentativa vem em 10 minutos. A etiqueta de plataforma ("Android"/"Site") virou o tipo de build (RELEASE/DEBUG). A política de privacidade foi atualizada (consulta ao perfil e à foto).
 - **"Licenças e atribuições" agora abre no navegador** (`docs/licenses.md`), no bloco Legal da tela Sobre, junto com Privacidade e Termos. O modal de dentro do app saiu, e com ele a consulta de ícones ao serviço do Google; a política de privacidade foi atualizada (sem a linha do Google) e a captura de tela do modal saiu do README.

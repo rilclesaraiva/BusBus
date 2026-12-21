@@ -5,18 +5,52 @@
 import { state, CITY, BASE } from "./state.js";
 import { pick, metersBetween, fetchWithTimeout, withTimeout } from "./utils.js";
 
-export async function api(path){
+// Quando o sistema de ônibus recusa (403/429) ou o Worker não consegue falar
+// com ele (502/503/504), repetir o mesmo pedido logo em seguida só insiste
+// num "não". Depois de uma falha assim o app espera antes de tentar de novo
+// (5 s, 10 s, 20 s… até 60 s) e, nesse intervalo, devolve o mesmo erro sem ir
+// à rede. Qualquer resposta boa zera a espera. Erros de uma rota só (ex.: 404
+// ou 500 por causa de um parâmetro) não entram nessa pausa.
+export const BACKOFF_BASE_MS = 5000;
+export const BACKOFF_MAX_MS = 60000;
+const BLOCKING_STATUS = [403, 429, 502, 503, 504];
+let failures = 0, blockedUntil = 0, blockedStatus = 0;
+const inflight = new Map();
+
+export function resetApiBackoff(){ failures = 0; blockedUntil = 0; blockedStatus = 0; inflight.clear(); }
+
+function noteFailure(status){
+if(!BLOCKING_STATUS.includes(status)) return;
+failures += 1;
+blockedStatus = status;
+blockedUntil = Date.now() + Math.min(BACKOFF_BASE_MS * 2 ** (failures - 1), BACKOFF_MAX_MS);
+}
+
+function statusError(status){
+const err = new Error(`HTTP ${status}`);
+err.status = status;
+return err;
+}
+
+async function requestJson(path){
 const url = `${BASE}${path}`;
 // O tempo limite cobre a resposta inteira (cabeçalhos e corpo).
-return withTimeout(async signal => {
+const data = await withTimeout(async signal => {
 const res = await fetchWithTimeout(url, { signal });
-if(!res.ok){
-const err = new Error(`HTTP ${res.status}`);
-err.status = res.status;
-throw err;
-}
+if(!res.ok) throw statusError(res.status);
 return res.json();
 });
+failures = 0; blockedUntil = 0;
+return data;
+}
+
+export function api(path){
+if(Date.now() < blockedUntil) return Promise.reject(statusError(blockedStatus));
+// Pedidos iguais ao mesmo tempo viram um só.
+if(inflight.has(path)) return inflight.get(path);
+const p = requestJson(path).catch(e => { noteFailure(e && e.status); throw e; }).finally(() => { inflight.delete(path); });
+inflight.set(path, p);
+return p;
 }
 
 export let departureCache = {};

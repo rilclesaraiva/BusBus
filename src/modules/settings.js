@@ -14,7 +14,6 @@ import { destroyLeafletMap, leafletMap } from "./map.js";
 import { initLeafletMapOnce } from "./map.js";
 import { fetchStopsSilent } from "./stops.js";
 import { storedDeveloperPhoto, refreshDeveloperPhoto } from "./developer.js";
-import { isDiagOn, setDiagOn, diagCount, clearDiag, shareDiag } from "./diag-log.js"; // DIAG-TEMP
 import { noticesStatusText, clearNotices, setNoticePause, PAUSE_WEEK_MS, PAUSE_MONTH_MS } from "./updates.js";
 // Usado pra decidir se a checagem automática de atualização roda ao abrir o
 // app (ver IS_NATIVE e checkForUpdateOnStartup, mais abaixo) — no site/PWA a
@@ -45,7 +44,6 @@ export function saveConfigScroll(){ if(state.view === "config") savedConfigScrol
 export const CONFIG_CATEGORIES = [
 { id: "appearance", title: "Aparência", desc: "Tema do app.", icon: paletteIcon, tone: "purple" },
 { id: "map", title: "Mapa e navegação", desc: "Raio do radar, rotação e tema do mapa.", icon: locIcon, tone: "blue" },
-{ id: "diag", title: "Diagnóstico (temporário)", desc: "Registro de erros para achar defeitos.", icon: bugIcon, tone: "orange" }, // DIAG-TEMP
 { id: "updates", title: "Atualizações", desc: "Verificar versão nova e avisos de atualização.", icon: updateIcon, tone: "teal" },
 ];
 
@@ -162,33 +160,6 @@ Ativar rotação do mapa (padrão: desligado)
 </div>
 </div>
 `,
-diag: `<!-- DIAG-TEMP: grupo temporário, removido antes do release -->
-<div class="settingsGroup">
-<div class="settingsRow">
-<div class="settingsIcon tone-orange">${bugIcon}</div>
-<div class="rowBody">
-<div class="rowTitle">Registro de diagnóstico</div>
-<div class="rowDesc">Guarda erros do app neste aparelho pra ajudar a achar defeitos. Posições não são gravadas. Nada é enviado sozinho.</div>
-<div class="rowControl radioGroup">
-<button class="radioBtn ${isDiagOn() ? 'selected' : ''}" onclick="toggleDiag(true)">Ligado</button>
-<button class="radioBtn ${isDiagOn() ? '' : 'selected'}" onclick="toggleDiag(false)">Desligado</button>
-</div>
-</div>
-</div>
-<div class="settingsRow link" onclick="shareDiagLog()">
-<div class="settingsIcon tone-orange">${docIcon}</div>
-<div class="rowBody">
-<div class="rowTitle">Compartilhar registro</div>
-<div class="rowDesc" id="diagStatus">${diagCount()} linhas guardadas.</div>
-</div>
-<div class="chev">›</div>
-</div>
-<div class="settingsRow link" onclick="clearDiagLog()">
-<div class="settingsIcon tone-orange">${bugIcon}</div>
-<div class="rowBody"><div class="rowTitle">Limpar registro</div></div>
-</div>
-</div>
-`,
 updates: `<div class="settingsGroup">
 <div class="settingsRow link" onclick="checkForUpdate()">
 <div class="settingsIcon tone-teal">${updateIcon}</div>
@@ -218,15 +189,6 @@ ${groups[id]}
 `);
 }
 
-// DIAG-TEMP
-export function toggleDiag(on){ setDiagOn(on); rerenderConfig(); }
-export function clearDiagLog(){ clearDiag(); rerenderConfig(); }
-export async function shareDiagLog(){
-const s = el("diagStatus");
-try{ await shareDiag(); if(s) s.textContent = "Registro compartilhado (ou copiado)."; }
-catch(e){ if(s) s.textContent = "Não consegui compartilhar o registro."; }
-}
-// /DIAG-TEMP
 
 // Redesenha o que estiver aberto em Ajustes (tela inicial ou categoria).
 function rerenderConfig(){

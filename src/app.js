@@ -71,7 +71,6 @@ setupNativeIntegrations();
 // Campo de busca perde o foco ao tocar fora ou quando o teclado fecha.
 initSearchFocus();
 initKeyboardActivation();
-installDiagHooks(); // DIAG-TEMP
 
 // Checagem automática de atualização (só no Android nativo — ver IS_NATIVE
 // em settings.js), disparada sem bloquear o resto da inicialização e com um
@@ -128,14 +127,13 @@ import {
 } from "./modules/trip-planner.js";
 import {
   setRadius, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal, IS_NATIVE, toggleDiag, clearDiagLog, shareDiagLog,
+  closeModal, IS_NATIVE,
 } from "./modules/settings.js";
 import {
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate, initUpdates,
 } from "./modules/updates.js";
 import { saveRotationEnabled } from "./modules/state.js";
 import { retryLast } from "./modules/utils.js";
-import { installDiagHooks } from "./modules/diag-log.js"; // DIAG-TEMP
 import { initKeyboardActivation } from "./modules/a11y.js";
 import { initSearchFocus } from "./modules/search-focus.js";
 
@@ -156,7 +154,7 @@ Object.assign(window, {
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
   resetTripMapOrientation,
   setRadius, saveRotationEnabled, setTheme, setMapTheme, openNoticesDialog, setNotices,
-  closeModal, toggleDiag, clearDiagLog, shareDiagLog,
+  closeModal,
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate,
   confirmExitApp,
 });
