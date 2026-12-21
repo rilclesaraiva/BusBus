@@ -21,6 +21,9 @@ export function resetApiBackoff(){ failures = 0; blockedUntil = 0; blockedStatus
 
 function noteFailure(status){
 if(!BLOCKING_STATUS.includes(status)) return;
+// Pedidos que já estavam em voo quando a pausa começou chegam depois com o
+// mesmo erro: não contam como falha nova (senão uma rajada pularia a espera pro máximo).
+if(Date.now() < blockedUntil) return;
 failures += 1;
 blockedStatus = status;
 blockedUntil = Date.now() + Math.min(BACKOFF_BASE_MS * 2 ** (failures - 1), BACKOFF_MAX_MS);

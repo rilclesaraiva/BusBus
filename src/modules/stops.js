@@ -135,7 +135,7 @@ if(!state.coord) return;
 const subtitleEl = el("subtitle");
 if(subtitleEl) subtitleEl.textContent = `Radar de ${state.radarRadius}m (${state.locSource})`;
 try {
-const data = await api(`/busStop/${state.coord.lat}/${state.coord.lng}/${CITY}?radiusInMeters=${state.radarRadius}`);
+const data = await api(`/busStop/${Number(state.coord.lat).toFixed(6)}/${Number(state.coord.lng).toFixed(6)}/${CITY}?radiusInMeters=${state.radarRadius}`);
 const list = Array.isArray(data) ? data : (data.items || data.result || []);
 state.stops = list.map(s => ({
 id: pick(s, ["id","pointId","idPonto","pointLocationId"]),
@@ -698,7 +698,7 @@ export async function showStopSchedulesModal(){
 const stop = state.stopSel;
 if(!stop) return;
 openModal(`
-<div class="modalHead"><h3>Horários em ${stop.name}</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
+<div class="modalHead"><h3>Horários em ${escapeHTML(stop.name)}</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
 <div id="stopSchedBody">${statusHTML("Buscando as linhas desta parada…", true)}</div>
 `);
 const fromRegistry = await fetchScheduledLinesAtStop(stop.id);
@@ -715,8 +715,8 @@ return;
 }
 const rows = stopScheduleList.map((l, k) => `
 <div class="lineRow" style="margin-bottom:6px;" onclick="toggleStopScheduleRow(${k})" role="button" tabindex="0" aria-expanded="false" id="ssHead-${k}">
-<div class="badge">${l.numero}</div>
-<div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">${l.dest}</small>` : ""}</div>
+<div class="badge">${escapeHTML(l.numero)}</div>
+<div class="dest">${escapeHTML(l.name)}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">${escapeHTML(l.dest)}</small>` : ""}</div>
 <div class="chev">›</div>
 </div>
 <div id="ssRow-${k}" hidden style="margin:0 4px 12px;"></div>`).join("");

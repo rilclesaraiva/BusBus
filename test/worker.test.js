@@ -25,6 +25,7 @@ describe("worker: caminhos aceitos", () => {
     "/forecast/lines/fromPoint/165459/1224",
     "/all/forecast/165459/8001/1224",
     "/busStop/-1.4558/-48.4902/1224",
+    "/busStop/-1.4558123016357422/-48.49021234567891/1224",
   ])("aceita %s", (p) => expect(matchAllowed(p)).not.toBeNull());
 
   it.each([

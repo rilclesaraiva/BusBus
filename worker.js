@@ -80,7 +80,7 @@ function corsHeaders() {
 
 // Caminhos aceitos (a lista dos endpoints que o app chama; ver api.js e stops.js).
 const ID = "\\d{1,9}";
-const COORD = "-?\\d{1,3}(?:\\.\\d{1,15})?";
+const COORD = "-?\\d{1,3}(?:\\.\\d{1,17})?";
 const ALLOWED_PATHS = [
   { re: new RegExp(`^/allLines/${ID}$`) },
   { re: new RegExp(`^/allPoints/${ID}$`) },

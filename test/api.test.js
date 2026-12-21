@@ -96,4 +96,14 @@ describe("camada de API", () => {
     expect(a).toEqual({ n: 1 }); expect(b).toEqual({ n: 1 }); expect(c).toEqual({ n: 1 });
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
+
+  it("rajada de falhas em paralelo conta como uma só: a espera continua 5 s", async () => {
+    vi.useFakeTimers();
+    mockFetch(() => json({}, 403));
+    await Promise.allSettled([api("/a"), api("/b"), api("/c")]);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(BACKOFF_BASE_MS);
+    await expect(api("/d")).rejects.toThrow();
+    expect(globalThis.fetch).toHaveBeenCalledTimes(4);
+  });
 });
