@@ -4,7 +4,7 @@
 
 import L from "leaflet";
 import { state, CITY, isFavorite } from "./state.js";
-import { el, jsStr, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
+import { el, jsStr, lineFullName, escapeHTML, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
 import { api } from "./api.js";
 import { pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon, clockIcon } from "./icons.js";
 import { getDepartureSchedule, fetchScheduledLinesAtStop } from "./api.js";
@@ -671,15 +671,16 @@ ${nextIdx === -1 ? `<div style="font-size:12px;color:var(--ink-soft);margin-top:
 // Os dois botões do cabeçalho da lista de veículos: grade de horários e ruas da linha.
 function lineInfoButtons(){
 return `<div class="titleBtns">
-<button class="infoBtn" onclick="showScheduleModal(state.lineSel.patternId, state.lineSel.number)" title="Ver grade de horários" aria-label="Ver grade de horários">${clockIcon}</button>
-<button class="infoBtn" onclick="showRouteStreetsModal(state.lineSel.busServiceId, state.lineSel.patternId, state.route, state.lineSel.number)" title="Ver ruas desta linha" aria-label="Ver ruas desta linha">i</button>
+<button class="infoBtn" onclick="showScheduleModal(state.lineSel.patternId, state.lineSel.number, ${jsStr(lineFullName(state.lineSel.name, state.lineSel.dest))})" title="Ver grade de horários" aria-label="Ver grade de horários">${clockIcon}</button>
+<button class="infoBtn" onclick="showRouteStreetsModal(state.lineSel.busServiceId, state.lineSel.patternId, state.route, state.lineSel.number, ${jsStr(lineFullName(state.lineSel.name, state.lineSel.dest))})" title="Ver ruas desta linha" aria-label="Ver ruas desta linha">i</button>
 </div>`;
 }
 
 // Grade de horários programados da linha, disponível mesmo com ônibus ao vivo.
-export async function showScheduleModal(patternId, lineNumber){
+export async function showScheduleModal(patternId, lineNumber, lineTitle){
+const title = (lineTitle && String(lineTitle).trim()) || lineNumber || "";
 openModal(`
-<div class="modalHead"><h3>Horários da linha ${lineNumber || ""}</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
+<div class="modalHead"><div><div class="modalKicker">Horários da linha</div>${title ? `<h3>${escapeHTML(title)}</h3>` : ""}</div><button class="modalClose" onclick="closeModal()">✕</button></div>
 <div id="scheduleModalBody">${statusHTML("Buscando horários…", true)}</div>
 `);
 const sched = await getDepartureSchedule(patternId);

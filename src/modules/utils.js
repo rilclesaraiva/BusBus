@@ -17,6 +17,17 @@ return (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f
 .replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// Nome completo da linha como aparece no topo da tela dela: "767 - SIDERAL PRES.
+// VARGAS (TERMINAL : AV SAO PEDRO)". Usado nas janelas, que não devem citar só o número.
+export function lineFullName(name, dest){
+const n = String(name ?? "").trim(), d = String(dest ?? "").trim();
+return d ? `${n} (${d})` : n;
+}
+
+export function escapeHTML(s){
+return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 export function jsStr(s){ return JSON.stringify(String(s ?? "")).replace(/"/g, "&quot;"); }
 
 export function pick(obj, candidates, fallback=null){

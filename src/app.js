@@ -126,7 +126,7 @@ import {
   resetTripMapOrientation,
 } from "./modules/trip-planner.js";
 import {
-  setRadius, setTheme, setMapTheme, openNoticesDialog, setNotices,
+  setRadius, setTheme, setMapTheme, setNotices,
   closeModal, IS_NATIVE,
 } from "./modules/settings.js";
 import {
@@ -134,10 +134,12 @@ import {
 } from "./modules/updates.js";
 import { saveRotationEnabled } from "./modules/state.js";
 import { retryLast } from "./modules/utils.js";
+import { togglePanel } from "./modules/panel.js";
 import { initKeyboardActivation } from "./modules/a11y.js";
 import { initSearchFocus } from "./modules/search-focus.js";
 
 Object.assign(window, {
+  togglePanel,
   // "state" precisa estar aqui: o botão "Ver ruas desta linha" (stops.js)
   // referencia "state.lineSel..." direto no onclick="", e um onclick=""
   // só enxerga identificadores que existem em window — sem isso o clique
@@ -153,7 +155,7 @@ Object.assign(window, {
   toggleWeatherDetail, retryLast,
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
   resetTripMapOrientation,
-  setRadius, saveRotationEnabled, setTheme, setMapTheme, openNoticesDialog, setNotices,
+  setRadius, saveRotationEnabled, setTheme, setMapTheme, setNotices,
   closeModal,
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate,
   confirmExitApp,

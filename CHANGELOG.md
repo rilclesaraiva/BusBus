@@ -8,6 +8,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 ### Para quem usa
 
+- As janelas "Ruas da linha" e "Horários da linha" agora mostram o nome completo da linha, e os "Avisos de atualização" nos Ajustes abrem num painel que expande na própria tela.
 - Se uma lista não carregar, agora aparece o botão "Tentar de novo" e o aviso diz se foi falta de internet ou demora.
 - O campo de busca deixa de ficar com o cursor piscando depois que o teclado fecha ou quando você toca fora dele.
 - Os ícones dos Ajustes ficaram coloridos por categoria, e os textos de "nada encontrado" agora dizem o que fazer.
@@ -35,6 +36,8 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 ### Alterado
 
+- **Janelas emergentes**: "Avisos de atualização" (Ajustes › Atualizações) deixou de ser um painel de baixo e virou um **painel recolhível** (`src/modules/panel.js`): nasce fechado, mostra a opção escolhida, a seta gira e as opções expandem; o estado não é guardado. `noticeChoice()` em `updates.js` diz qual opção está valendo. A regra dos dois tipos de janela está no `CLAUDE.md`. Testes em `test/panel.test.js`.
+- **Nome completo da linha nas janelas** "Ruas da linha" e "Horários da linha": o título agora é o mesmo do topo da tela da linha (ex.: "767 - SIDERAL PRES. VARGAS (TERMINAL : AV SAO PEDRO)"), com "Ruas da linha" em letras pequenas acima, em vez de só o número.
 - **Registro de erros do Worker**: `wrangler.toml` liga a observabilidade só com logs de erro (`invocation_logs = false`); `worker.js` escreve apenas um código curto (`upstream_status_403`, `socket_timeout`…), sem caminho, posição ou endereço. `docs/privacy.md` atualizado. Testado em `test/worker.test.js`.
 - **Espera entre tentativas** (`src/modules/api.js`): depois de uma resposta 403, 429, 502, 503 ou 504, `api()` pausa 5 s, dobrando a cada falha seguida até 60 s, e devolve o mesmo erro sem ir à rede durante a pausa; resposta boa zera a espera; erros de uma rota só (404, 500) não pausam as outras. Pedidos iguais em andamento viram um só. Antes, a origem recusando gerava cerca de 8 pedidos iguais em 2 s. Testes em `test/api.test.js`.
 - **Tela inicial de Ajustes só com categorias** (Aparência, Mapa e navegação, Atualizações) e o bloco "Sobre o BusBus"; cada categoria abre numa subtela com botão voltar. Nada mudou nas opções em si.

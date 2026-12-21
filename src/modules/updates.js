@@ -129,6 +129,15 @@ export function getNoticeState(now = Date.now()){
   return { paused: p > now ? p : 0, skip: get(K.skip) || "" };
 }
 
+// Qual opção do painel "Avisos de atualização" está valendo agora:
+// "week", "month", "normal" ou "skip" (pulando uma versão: nenhuma opção marcada).
+export function noticeChoice(now = Date.now()){
+  const s = getNoticeState(now);
+  if(s.paused) return s.paused - now <= PAUSE_WEEK_MS ? "week" : "month";
+  if(s.skip) return "skip";
+  return "normal";
+}
+
 export function setNoticePause(ms){
   set(K.pauseUntil, String(Date.now() + ms));
   del(K.skip);
@@ -299,7 +308,7 @@ function fmtDate(ms){
 
 export function noticesStatusText(){
   const s = getNoticeState();
-  if(s.paused) return `Pausados até ${fmtDate(s.paused)}. Toque para mudar.`;
-  if(s.skip) return `Pulando a v${s.skip}. Toque para mudar.`;
-  return "Normais: o app avisa quando houver versão nova. Toque para mudar.";
+  if(s.paused) return `Pausados até ${fmtDate(s.paused)}.`;
+  if(s.skip) return `Pulando a v${s.skip}.`;
+  return "Normais: o app avisa quando houver versão nova.";
 }

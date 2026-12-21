@@ -14,7 +14,8 @@ import { destroyLeafletMap, leafletMap } from "./map.js";
 import { initLeafletMapOnce } from "./map.js";
 import { fetchStopsSilent } from "./stops.js";
 import { storedDeveloperPhoto, refreshDeveloperPhoto } from "./developer.js";
-import { noticesStatusText, clearNotices, setNoticePause, PAUSE_WEEK_MS, PAUSE_MONTH_MS } from "./updates.js";
+import { noticesStatusText, noticeChoice, clearNotices, setNoticePause, PAUSE_WEEK_MS, PAUSE_MONTH_MS } from "./updates.js";
+import { panelHTML, setPanelChoice } from "./panel.js";
 // Usado pra decidir se a checagem automática de atualização roda ao abrir o
 // app (ver IS_NATIVE e checkForUpdateOnStartup, mais abaixo) — no site/PWA a
 // atualização já é automática via Vercel, não faz sentido avisar sobre baixar
@@ -169,15 +170,7 @@ updates: `<div class="settingsGroup">
 </div>
 <div class="chev">›</div>
 </div>
-${IS_NATIVE ? `
-<div class="settingsRow link" onclick="openNoticesDialog()">
-<div class="settingsIcon tone-teal">${updateIcon}</div>
-<div class="rowBody">
-<div class="rowTitle">Avisos de atualização</div>
-<div class="rowDesc" id="noticesStatus">${noticesStatusText()}</div>
-</div>
-<div class="chev">›</div>
-</div>` : ``}
+${IS_NATIVE ? noticesPanel() : ``}
 </div>
 `,
 };
@@ -296,26 +289,22 @@ if(svg) svg.style.display = "none";
 });
 }
 
-// Diálogo "Avisos de atualização" (Sobre → Atualizações).
-export function openNoticesDialog(){
-openModal(`
-<div class="modalHead"><h3>Avisos de atualização</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
-<div class="noticeOpts">
-<button onclick="setNotices('normal')">Avisar normalmente</button>
-<button onclick="setNotices('week')">Não avisar por uma semana</button>
-<button onclick="setNotices('month')">Não avisar por um mês</button>
-<button class="cancel" onclick="closeModal()">Cancelar</button>
-</div>
-`);
+// Painel recolhível "Avisos de atualização" (Ajustes › Atualizações).
+function noticesPanel(){
+  const cur = noticeChoice();
+  const opt = (key, label) => ({ key, label, selected: cur === key });
+  return panelHTML({
+    id: "notices", icon: updateIcon, tone: "teal", title: "Avisos de atualização",
+    summary: noticesStatusText(), onPick: "setNotices",
+    options: [opt("normal", "Avisar normalmente"), opt("week", "Não avisar por uma semana"), opt("month", "Não avisar por um mês")],
+  });
 }
 
 export function setNotices(kind){
-if(kind === "normal") clearNotices();
-else if(kind === "week") setNoticePause(PAUSE_WEEK_MS);
-else if(kind === "month") setNoticePause(PAUSE_MONTH_MS);
-closeModal();
-const s = el("noticesStatus");
-if(s) s.textContent = noticesStatusText();
+  if(kind === "normal") clearNotices();
+  else if(kind === "week") setNoticePause(PAUSE_WEEK_MS);
+  else if(kind === "month") setNoticePause(PAUSE_MONTH_MS);
+  setPanelChoice("notices", noticeChoice(), noticesStatusText());
 }
 
 export function setRadius(r){

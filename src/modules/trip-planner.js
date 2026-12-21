@@ -4,7 +4,7 @@
 
 import L from "leaflet";
 import { state, CITY } from "./state.js";
-import { el, jsStr, pick, statusHTML, errMsg, metersBetween, bearingBetween, mapLoadingHTML, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
+import { el, jsStr, escapeHTML, pick, statusHTML, errMsg, metersBetween, bearingBetween, mapLoadingHTML, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
 import { walkIcon, busIcon, locIcon } from "./icons.js";
 import { api, getPatternSegments, fetchLinesAtStop, fetchScheduledLinesAtStop, ensureAllPoints, ensureAllLines, nominatimReverse, nominatimSearch, patternCache } from "./api.js";
 import { addBaseMapLayers, updateCompassIcon, resetOrientation } from "./map.js";
@@ -69,18 +69,21 @@ ${sections}
 `;
 }
 
-export async function showRouteStreetsModal(busServiceId, patternId, preloadedRoute, lineNumero){
+export async function showRouteStreetsModal(busServiceId, patternId, preloadedRoute, lineNumero, lineTitle){
 const numero = lineNumero != null ? String(lineNumero).trim() : null;
 const official = numero ? ROUTE_STREETS[numero] : null;
+// Título: o nome completo da linha (como no topo da tela dela); sem ele, o número.
+const title = (lineTitle && String(lineTitle).trim()) || numero || "";
+const head = `<div class="modalHead"><div><div class="modalKicker">Ruas da linha</div>${title ? `<h3>${escapeHTML(title)}</h3>` : ""}</div>`;
 if(official){
 openModal(`
-<div class="modalHead"><h3>Ruas da linha ${numero}</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
+${head}<button class="modalClose" onclick="closeModal()">✕</button></div>
 <div id="streetsModalBody">${renderOfficialStreetsHTML(official)}</div>
 `);
 return;
 }
 openModal(`
-<div class="modalHead"><h3>Ruas da linha</h3><button class="modalClose" onclick="closeModal()">✕</button></div>
+${head}<button class="modalClose" onclick="closeModal()">✕</button></div>
 <div id="streetsModalBody">${statusHTML("Carregando a geometria da rota…", true)}</div>
 `);
 try{
