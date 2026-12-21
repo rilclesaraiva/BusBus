@@ -160,7 +160,7 @@ const html = state.favoriteStops.map(f => `
 <div class="stopCard favCard" data-fav-id="${f.id}" onclick="openFavoriteStop('${f.id}', ${f.lat}, ${f.lng}, ${jsStr(f.name)})">
 <div class="stopIcon" style="background:var(--soon-soft);color:var(--soon);">${starIconFilled}</div>
 <div class="stopInfo">
-<div class="name">${f.name}</div>
+<div class="name">${escapeHTML(f.name)}</div>
 <div class="meta">Toque para ver as linhas neste sentido</div>
 </div>
 <div class="dragHandle" title="Segure e arraste para reordenar" onclick="event.stopPropagation()">${gripIcon}</div>
@@ -266,7 +266,7 @@ const html = state.stops.map(s => `
 <div class="stopCard" onclick="focusStopOnMap(${s.lat}, ${s.lng}); selectStop('${s.id}')">
 <div class="stopIcon">${pinIcon}</div>
 <div class="stopInfo">
-<div class="name">${s.name}</div>
+<div class="name">${escapeHTML(s.name)}</div>
 <div class="meta">Toque para ver as linhas neste sentido</div>
 </div>
 </div>`).join("");
@@ -423,14 +423,14 @@ const rows = state.lines.map((l,i) => {
 if(l.scheduled){
 return `<div class="lineRow" onclick="selectLine(${i})">
 <div class="badge" style="background:var(--river-soft);color:var(--river);">${l.number}</div>
-<div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${l.dest}</small>` : ''}</div>
+<div class="dest">${escapeHTML(l.name)}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${escapeHTML(l.dest)}</small>` : ''}</div>
 <div class="eta">—<small>ver horário</small></div>
 </div>`;
 }
 const eta = fmtEta(l.etaMin, l.schedTime);
 return `<div class="lineRow" onclick="selectLine(${i})">
 <div class="badge">${l.number}</div>
-<div class="dest">${l.name}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${l.dest}</small>` : ''}</div>
+<div class="dest">${escapeHTML(l.name)}${l.dest ? `<br><small style="color:var(--ink-soft);font-weight:400;">Sentido: ${escapeHTML(l.dest)}</small>` : ''}</div>
 <div class="eta ${eta.cls}">${eta.label}<small>${eta.isSched ? 'programado' : 'previsão'}</small></div>
 </div>`;
 }).join("");
@@ -439,7 +439,7 @@ const fav = isFavorite(s.id);
 render(`
 <section>
 <div class="sectionTitleRow">
-<div class="sectionTitle">Linhas em ${s.name}</div>
+<div class="sectionTitle">Linhas em ${escapeHTML(s.name)}</div>
 <div class="titleBtns">
 <button class="infoBtn" onclick="showStopSchedulesModal()" title="Ver horários de todas as linhas desta parada" aria-label="Ver horários de todas as linhas desta parada">${clockIcon}</button>
 <button class="favStar" id="favBtn" onclick="toggleFavorite('${s.id}', ${jsStr(s.name)}, ${s.lat}, ${s.lng})" title="Favoritar parada">
@@ -750,9 +750,9 @@ const sel = canFocus && b.plate === state.focusBusPlate;
 return `<div class="lineRow ${sel ? 'busSelected' : ''}"${canFocus ? ` onclick="toggleFocusBus(${jsStr(b.plate)})" role="button" tabindex="0" aria-pressed="${sel}"` : ""}>
 <div class="badge" style="background:var(--now-soft);color:var(--now);">${busIcon}</div>
 <div class="dest">
-${lineFullName}
+${escapeHTML(lineFullName)}
 <br>
-<span class="plateTag">Veículo ${b.plate || "—"}</span>
+<span class="plateTag">Veículo ${escapeHTML(b.plate || "—")}</span>
 </div>
 <div class="eta ${eta.cls}">${eta.label}<small>previsão</small></div>
 </div>`;

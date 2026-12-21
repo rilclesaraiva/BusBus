@@ -56,10 +56,10 @@ return pts;
 // a geometria da rota, ponto a ponto, pro Nominatim identificar as ruas).
 export function renderOfficialStreetsHTML(data){
 const terminalHTML = data.terminal
-? `<div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;"><strong>Terminal:</strong> ${data.terminal}</div>`
+? `<div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;"><strong>Terminal:</strong> ${escapeHTML(data.terminal)}</div>`
 : "";
 const sections = data.sentidos.map(s => `
-<div class="sectionTitle" style="margin-top:10px;">${s.label}</div>
+<div class="sectionTitle" style="margin-top:10px;">${escapeHTML(s.label)}</div>
 ${renderStreetsList(s.ruas)}
 `).join("");
 return `
@@ -154,7 +154,7 @@ render(`
 <div class="routeInputCard">
 <div class="routeInputRow">
 <div class="dot o"></div>
-<input id="tripOriginInput" placeholder="De onde você vai sair?" value="${tripOrigin ? tripOrigin.label.replace(/"/g,'') : ''}" oninput="handleTripGeo('o', this.value)">
+<input id="tripOriginInput" placeholder="De onde você vai sair?" value="${tripOrigin ? escapeHTML(tripOrigin.label) : ''}" oninput="handleTripGeo('o', this.value)">
 <button class="searchClearBtn" id="tripOriginClearBtn" onclick="clearTripField('o')" style="display:${tripOrigin ? 'flex' : 'none'};" title="Limpar">
 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg>
 </button>
@@ -163,7 +163,7 @@ render(`
 </div>
 <div class="routeInputRow">
 <div class="dot d"></div>
-<input id="tripDestInput" placeholder="Pra onde você quer ir?" value="${tripDestination ? tripDestination.label.replace(/"/g,'') : ''}" oninput="handleTripGeo('d', this.value)">
+<input id="tripDestInput" placeholder="Pra onde você quer ir?" value="${tripDestination ? escapeHTML(tripDestination.label) : ''}" oninput="handleTripGeo('d', this.value)">
 <button class="searchClearBtn" id="tripDestClearBtn" onclick="clearTripField('d')" style="display:${tripDestination ? 'flex' : 'none'};" title="Limpar">
 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg>
 </button>
@@ -347,7 +347,7 @@ const results = await nominatimSearch(q);
 const freshEl = el(field === "o" ? "tripOriginSuggest" : "tripDestSuggest");
 if(!freshEl) return; // usuário já saiu da tela de rota antes da busca terminar
 freshEl.innerHTML = results.length ? `<div class="geoSuggest">${results.map((r,i) =>
-`<div onclick='selectTripGeo("${field}", ${r.lat}, ${r.lng}, ${JSON.stringify(r.label)})'>${r.label}</div>`
+`<div onclick="selectTripGeo('${field}', ${r.lat}, ${r.lng}, ${jsStr(r.label)})">${escapeHTML(r.label)}</div>`
 ).join("")}</div>` : `<div class="geoSuggest"><div style="color:var(--ink-soft);">Nenhum lugar encontrado.</div></div>`;
 }catch(e){
 // Sem isso, "sem internet" e "procurei e não achei nada" apareciam com
@@ -400,7 +400,7 @@ export function trace(msg){ planTrace.push(msg); }
 export function renderDiagnosticBlock(){
 return `<details class="diagCard">
 <summary>Ver diagnóstico técnico (${planTrace.length} passo(s))</summary>
-<div class="diagLog">${planTrace.map(l => `<div>${l}</div>`).join("")}</div>
+<div class="diagLog">${planTrace.map(l => `<div>${escapeHTML(l)}</div>`).join("")}</div>
 </details>`;
 }
 
@@ -602,36 +602,36 @@ if(r.type === "direct"){
 return `
 <div class="tripCard${selectedCls}" onclick="selectTripResult(${i})">
 <div class="tripBadgeRow direct">${walkIcon} Sem baldeação · ~${walkToBoard + walkFromAlight}m a pé no total</div>
-<div class="legWalk">${walkIcon} ${walkToBoard}m até ${r.boardStop.name}</div>
+<div class="legWalk">${walkIcon} ${walkToBoard}m até ${escapeHTML(r.boardStop.name)}</div>
 <div class="legConnector"></div>
 <div class="legBus" onclick="event.stopPropagation(); openLegLive(${r.boardStop.id}, ${r.boardStop.lat}, ${r.boardStop.lng}, ${jsStr(r.boardStop.name)}, ${r.line.busServiceId}, ${r.line.patternId})">
-<div class="badge">${r.line.numero}</div>
-<div class="d">${r.line.name}${r.line.dest ? " · " + r.line.dest : ""}</div>
+<div class="badge">${escapeHTML(r.line.numero)}</div>
+<div class="d">${escapeHTML(r.line.name)}${r.line.dest ? " · " + escapeHTML(r.line.dest) : ""}</div>
 ${busIcon}
 </div>
 <div class="legConnector"></div>
-<div class="legWalk">${walkIcon} ${walkFromAlight}m${r.alightStop ? " (perto de " + r.alightStop.name + ")" : ""} até o destino</div>
+<div class="legWalk">${walkIcon} ${walkFromAlight}m${r.alightStop ? " (perto de " + escapeHTML(r.alightStop.name) + ")" : ""} até o destino</div>
 </div>`;
 }
 return `
 <div class="tripCard${selectedCls}" onclick="selectTripResult(${i})">
 <div class="tripBadgeRow">${walkIcon} 1 baldeação · ~${walkToBoard + walkFromAlight}m a pé no total</div>
-<div class="legWalk">${walkIcon} ${walkToBoard}m até ${r.boardStop.name}</div>
+<div class="legWalk">${walkIcon} ${walkToBoard}m até ${escapeHTML(r.boardStop.name)}</div>
 <div class="legConnector"></div>
 <div class="legBus" onclick="event.stopPropagation(); openLegLive(${r.boardStop.id}, ${r.boardStop.lat}, ${r.boardStop.lng}, ${jsStr(r.boardStop.name)}, ${r.line.busServiceId}, ${r.line.patternId})">
-<div class="badge">${r.line.numero}</div>
-<div class="d">${r.line.name}${r.line.dest ? " · " + r.line.dest : ""}</div>
+<div class="badge">${escapeHTML(r.line.numero)}</div>
+<div class="d">${escapeHTML(r.line.name)}${r.line.dest ? " · " + escapeHTML(r.line.dest) : ""}</div>
 ${busIcon}
 </div>
 <div class="legConnector"></div>
-<div class="legWalk" style="color:var(--soon);font-weight:600;">↳ desça em ${r.transferStop.name}</div>
+<div class="legWalk" style="color:var(--soon);font-weight:600;">↳ desça em ${escapeHTML(r.transferStop.name)}</div>
 <div class="legBus" onclick="event.stopPropagation(); openLegLive(${r.transferStop.id}, ${r.transferStop.lat}, ${r.transferStop.lng}, ${jsStr(r.transferStop.name)}, ${r.line2.busServiceId}, ${r.line2.patternId})">
-<div class="badge">${r.line2.numero}</div>
-<div class="d">${r.line2.name}${r.line2.dest ? " · " + r.line2.dest : ""}</div>
+<div class="badge">${escapeHTML(r.line2.numero)}</div>
+<div class="d">${escapeHTML(r.line2.name)}${r.line2.dest ? " · " + escapeHTML(r.line2.dest) : ""}</div>
 ${busIcon}
 </div>
 <div class="legConnector"></div>
-<div class="legWalk">${walkIcon} ${walkFromAlight}m${r.alightStop ? " (perto de " + r.alightStop.name + ")" : ""} até o destino</div>
+<div class="legWalk">${walkIcon} ${walkFromAlight}m${r.alightStop ? " (perto de " + escapeHTML(r.alightStop.name) + ")" : ""} até o destino</div>
 </div>`;
 }).join("") + renderDiagnosticBlock();
 if(results[selectedTripResultIndex]) showTripOnMap(results[selectedTripResultIndex]);

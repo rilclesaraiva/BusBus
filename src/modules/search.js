@@ -3,7 +3,7 @@
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
 import { state } from "./state.js";
-import { el, jsStr, lineFullName, friendlyErrMsg, prefixedErrMsg, statusHTML, normalize, render, mapLoadingHTML } from "./utils.js";
+import { el, jsStr, escapeHTML, lineFullName, friendlyErrMsg, prefixedErrMsg, statusHTML, normalize, render, mapLoadingHTML } from "./utils.js";
 import { pinIcon, clockIcon } from "./icons.js";
 import { ensureAllPoints, ensureAllLines, api } from "./api.js";
 import { CITY } from "./state.js";
@@ -181,9 +181,9 @@ const points = await ensureAllPoints();
 const nq = normalize(q);
 const matches = points.filter(p => normalize(p.name).includes(nq)).slice(0, 40);
 resEl.innerHTML = matches.length ? matches.map(p => `
-<div class="stopCard" onclick="searchSelectStop(${p.id}, ${p.lat}, ${p.lng}, '${p.name.replace(/'/g,"\\'")}')">
+<div class="stopCard" onclick="searchSelectStop(${p.id}, ${p.lat}, ${p.lng}, ${jsStr(p.name)})">
 <div class="stopIcon">${pinIcon}</div>
-<div class="stopInfo"><div class="name">${p.name}</div><div class="meta">toque para ver as linhas</div></div>
+<div class="stopInfo"><div class="name">${escapeHTML(p.name)}</div><div class="meta">toque para ver as linhas</div></div>
 </div>`).join("") : `<div class="empty">Nenhuma parada com esse nome. Confira a escrita ou tente só parte do nome (ex.: o nome da rua).</div>`;
 }
 
@@ -193,8 +193,8 @@ const nq = normalize(q);
 const matches = lines.filter(l => normalize(l.numero).includes(nq) || normalize(l.name).includes(nq)).slice(0, 40);
 resEl.innerHTML = matches.length ? matches.map(l => `
 <div class="lineRow" onclick="searchSelectLine(${l.id})">
-<div class="badge">${l.numero || "—"}</div>
-<div class="dest">${l.name}</div>
+<div class="badge">${escapeHTML(l.numero || "—")}</div>
+<div class="dest">${escapeHTML(l.name)}</div>
 ${l.trajetos[0] ? `<div class="titleBtns"><button class="infoBtn" onclick="event.stopPropagation();showScheduleModal(${l.trajetos[0].id}, ${jsStr(l.numero)}, ${jsStr(lineFullName(`${l.numero} - ${l.name}`, l.trajetos[0].nome))})" title="Ver grade de horários" aria-label="Ver grade de horários">${clockIcon}</button><button class="infoBtn" onclick="event.stopPropagation();showRouteStreetsModal(${l.id}, ${l.trajetos[0].id}, null, ${jsStr(l.numero)}, ${jsStr(lineFullName(`${l.numero} - ${l.name}`, l.trajetos[0].nome))})" title="Ver ruas desta linha" aria-label="Ver ruas desta linha">i</button></div>` : ""}
 </div>`).join("") : `<div class="empty">Nenhuma linha encontrada. Tente o número da linha ou parte do nome do bairro.</div>`;
 }
