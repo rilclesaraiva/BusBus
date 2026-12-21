@@ -1,0 +1,23 @@
+# Roda à mão (Actions › Geocodificar ruas › Run workflow). Leva ~20 min: consulta
+# o Nominatim 1 vez por segundo e guarda data/ruas-geo.json no repositório.
+# O commit feito com o token do Actions não dispara o CI, então não gera APK.
+name: Geocodificar ruas
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  geocode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/geocode-ruas.mjs
+      - name: Guardar o resultado no repositório
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/ruas-geo.json
+          git commit -m "data: posição das ruas (geocodificação)" || echo "nada novo"
+          git push
