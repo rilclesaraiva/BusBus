@@ -6,8 +6,11 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-21
+
 ### Para quem usa
 
+- O app deixou de passar pelo Vercel: agora só o Worker da Cloudflare fica entre o app e o serviço de dados, e a política de privacidade foi atualizada com isso (o Worker guarda a resposta na memória por até 5 segundos e registra só códigos de erro, sem posição).
 - As janelas "Ruas da linha" e "Horários da linha" agora mostram o nome completo da linha, e os "Avisos de atualização" nos Ajustes abrem num painel que expande na própria tela.
 - Se uma lista não carregar, agora aparece o botão "Tentar de novo" e o aviso diz se foi falta de internet ou demora.
 - O campo de busca deixa de ficar com o cursor piscando depois que o teclado fecha ou quando você toca fora dele.
