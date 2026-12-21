@@ -35,6 +35,7 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 ### Alterado
 
+- **Registro de erros do Worker**: `wrangler.toml` liga a observabilidade só com logs de erro (`invocation_logs = false`); `worker.js` escreve apenas um código curto (`upstream_status_403`, `socket_timeout`…), sem caminho, posição ou endereço. `docs/privacy.md` atualizado. Testado em `test/worker.test.js`.
 - **Espera entre tentativas** (`src/modules/api.js`): depois de uma resposta 403, 429, 502, 503 ou 504, `api()` pausa 5 s, dobrando a cada falha seguida até 60 s, e devolve o mesmo erro sem ir à rede durante a pausa; resposta boa zera a espera; erros de uma rota só (404, 500) não pausam as outras. Pedidos iguais em andamento viram um só. Antes, a origem recusando gerava cerca de 8 pedidos iguais em 2 s. Testes em `test/api.test.js`.
 - **Tela inicial de Ajustes só com categorias** (Aparência, Mapa e navegação, Atualizações) e o bloco "Sobre o BusBus"; cada categoria abre numa subtela com botão voltar. Nada mudou nas opções em si.
 - **Sobre**: o Desenvolvedor ganhou a foto do perfil do GitHub e o país (Brasil). A foto guardada aparece na hora; o GitHub é consultado no máximo uma vez por semana, com ETag, e, sem foto guardada, uma nova tentativa vem em 10 minutos. A etiqueta de plataforma ("Android"/"Site") virou o tipo de build (RELEASE/DEBUG). A política de privacidade foi atualizada (consulta ao perfil e à foto).

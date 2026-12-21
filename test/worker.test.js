@@ -136,3 +136,26 @@ describe("worker: páginas legais", () => {
     expect(rawFetchText).not.toHaveBeenCalled();
   });
 });
+
+describe("worker: registro de erros", () => {
+  it("erro da origem vira só um código no console, sem caminho nem posição", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    rawFetchText.mockResolvedValue({ status: 403, contentType: "text/html", text: "x" });
+    await call("/busStop/-1.4558/-48.4902/1224?radiusInMeters=500");
+    rawFetchText.mockRejectedValue(new Error("socket_timeout"));
+    await call("/allPoints/1224");
+    const saida = JSON.stringify(spy.mock.calls);
+    expect(saida).toContain("upstream_status_403");
+    expect(saida).toContain("socket_timeout");
+    expect(saida).not.toMatch(/1\.4558|48\.4902|origem\.example|busStop|allPoints/);
+    spy.mockRestore();
+  });
+
+  it("resposta boa não gera registro", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    rawFetchText.mockResolvedValue(ok());
+    await call("/allLines/1224");
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});

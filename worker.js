@@ -49,6 +49,13 @@ const TERMS_URL = "https://rilclesaraiva.github.io/BusBus/terms";
 // origem sem deixar os dados "velhos" (ônibus se move rápido). Só guarda resposta 200.
 // Não existe cache de borda aqui: o socket não passa pela Cache API.
 const CACHE_TTL_MS = 5000;
+
+// Registro de erros do Worker (Cloudflare › Observability): só um código curto,
+// sem URL, sem posição, sem endereço da origem. Pedidos que deram certo não
+// geram registro nenhum.
+function logErro(codigo) {
+  console.error("busbus_worker", codigo);
+}
 const CACHE_MAX = 200;
 const cache = new Map();
 function cacheGet(key) {
@@ -126,6 +133,7 @@ export default {
     }
 
     if (!env.UPSTREAM) {
+      logErro("upstream_not_configured");
       // O Secret UPSTREAM ainda não foi cadastrado no painel do Cloudflare.
       return new Response(
         JSON.stringify({ error: "upstream_not_configured" }),
@@ -165,11 +173,15 @@ export default {
         res = await rawFetchText(upstreamUrl, { "Accept": "application/json" });
         if (res.status === 200) cacheSet(upstreamUrl, res);
       }
+      // Só o código do problema vai pro registro do Cloudflare: nunca o
+      // caminho, a query ou qualquer coisa que traga posição ou o endereço.
+      if (res.status !== 200) logErro(`upstream_status_${res.status}`);
       return new Response(res.text, {
         status: res.status,
         headers: { ...cors, "Content-Type": res.contentType },
       });
     } catch (e) {
+      logErro(/^[a-z_]{1,40}$/.test(e && e.message) ? e.message : "upstream_error");
       return new Response(JSON.stringify({ error: "upstream_unreachable" }), {
         status: 502,
         headers: { ...cors, "Content-Type": "application/json" },

@@ -1,3 +1,14 @@
 name = "busbus"
 main = "worker.js"
 compatibility_date = "2024-09-23"
+
+# Só registro de erros: o worker.js escreve um código curto (console.error)
+# quando a origem falha. invocation_logs = false evita guardar a URL de cada
+# pedido (as rotas de paradas próximas carregam a posição de quem usa).
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = false
