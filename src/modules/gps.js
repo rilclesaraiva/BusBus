@@ -3,6 +3,7 @@
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
 import { state } from "./state.js";
+import { GpsState, isNative } from "./gps-native.js";
 import { metersBetween } from "./utils.js";
 import { updateMapUserPosition, clearMapUserPosition, updateStopMarkersOnMap } from "./map.js";
 import { fetchStopsSilent, fetchWeather, renderGpsNotice } from "./stops.js";
@@ -30,6 +31,7 @@ export function startGpsTracking(){
 // o que podia levar vários segundos. Isso é o que deixava a troca de aba
 // lenta: a cada navTo('stops') o app jogava fora uma localização boa que
 // já tinha.
+if(isNative()){ startNative(); return; }
 if(state.watchGpsId != null) return;
 if(!("geolocation" in navigator)){
 handleGpsError({ code: -1 });
@@ -55,6 +57,7 @@ pos => { if(!(state.gpsStatus === "ok" && state.locSource === "GPS Vivo")) onFix
 
 function onFix(pos, source){
 clearTimeout(gpsRetryTimer); gpsRetryTimer = null;
+clearTimeout(noSignalTimer); noSignalTimer = null;
 state.gpsStatus = "ok";
 closeGpsModal();
 setAndSaveCoord(pos.coords.latitude, pos.coords.longitude, source);
@@ -73,22 +76,78 @@ state.watchGpsId = null;
 startGpsTracking();
 }
 
+// ---- APK (Android): localização nativa, sem passar pelo WebView ----------
+// O WebView travava quando o app abria com o GPS desligado e não se recuperava
+// ao ligar. O plugin nativo registra GPS + rede uma vez e o Android volta a
+// entregar posições sozinho quando a "Localização" liga; aqui só se reage.
+let nativeRunning = false;
+let nativeStarting = false;
+let noSignalTimer = null;
+const NO_SIGNAL_MS = 20000;
+
+async function startNative(){
+if(nativeRunning || nativeStarting) return;
+nativeStarting = true;
+try{
+let { granted } = await GpsState.checkLocationPermission();
+if(!granted) ({ granted } = await GpsState.requestLocationPermission());
+if(!granted){ handleGpsError({ code: 1 }); return; }
+await GpsState.startWatch();
+nativeRunning = true;
+const { enabled } = await GpsState.isEnabled();
+if(!enabled) handleGpsError({ code: 2 }); else beginSearching();
+}catch(e){
+console.error("[BusBus] localização nativa falhou:", e);
+handleGpsError({ code: 2 });
+}finally{ nativeStarting = false; }
+}
+
+export function resetNativeGps(){ nativeRunning = false; nativeStarting = false; clearTimeout(noSignalTimer); noSignalTimer = null; } // só pros testes
+
+// GPS ligado e ainda sem posição: mostra "buscando" e, passado um tempo, "sem sinal"
+// (a busca continua rodando por baixo; o primeiro ponto limpa o aviso).
+export function beginSearching(){
+if(state.gpsStatus === "ok") return;
+state.gpsStatus = "searching";
+closeGpsModal();
+renderGpsNotice();
+clearTimeout(noSignalTimer);
+noSignalTimer = setTimeout(() => { if(state.gpsStatus === "searching") handleGpsError({ code: 3 }); }, NO_SIGNAL_MS);
+}
+
+// O Android avisou que a "Localização" ligou.
+export function nativeGpsOn(){
+if(!nativeRunning) startNative(); else beginSearching();
+}
+
+export function onNativePosition(p){
+if(!p) return;
+const isGps = p.provider === "gps";
+// posição de rede só vale até o GPS dar a dele (e não a sobrescreve depois)
+if(!isGps && state.gpsStatus === "ok" && state.locSource === "GPS Vivo" && Date.now() - state.locTimestamp < 30000) return;
+onFix({ coords: { latitude: p.lat, longitude: p.lng } }, isGps ? "GPS Vivo" : "Wi-Fi/rede");
+}
+
+async function nativeRetry(){
+if(!nativeRunning){ await startNative(); return; }
+const { enabled } = await GpsState.isEnabled();
+if(enabled && state.gpsStatus === "off") beginSearching();
+if(!enabled && state.gpsStatus !== "off") handleGpsError({ code: 2 });
+}
+
 // Só começa busca se não houver nenhuma rodando (volta pra aba, etc.).
 export function ensureGps(){
 if(state.gpsStatus === "ok" || state.watchGpsId != null) return;
 startGpsTracking();
 }
 
-// Enquanto o GPS está desligado ou sem permissão, confere de tempos em tempos.
-// No APK o gps-state.js troca o que é conferido (pergunta ao Android se o GPS
-// ligou, em vez de abrir uma busca nova que ficaria pendente).
-let retryHandler = null;
-export function setGpsRetryHandler(fn){ retryHandler = fn; }
+// Enquanto o GPS está desligado ou sem permissão, confere de tempos em tempos
+// (no APK pergunta ao Android; no navegador tenta uma busca nova).
 function armRetry(){
 clearTimeout(gpsRetryTimer);
 gpsRetryTimer = setTimeout(async () => {
 gpsRetryTimer = null;
-try{ await (retryHandler ? retryHandler() : startGpsTracking()); }catch(e){}
+try{ await (isNative() ? nativeRetry() : startGpsTracking()); }catch(e){}
 if(state.gpsStatus === "off" || state.gpsStatus === "denied") armRetry();
 }, GPS_RETRY_MS);
 }

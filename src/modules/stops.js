@@ -185,7 +185,7 @@ if(state.view !== "stops") return;
 const sub = el("subtitle");
 if(sub) sub.textContent = gpsSubtitle();
 const list = el("stopList");
-if(list) list.innerHTML = renderFavoritesSection() + gpsNoticeHTML();
+if(list) list.innerHTML = renderFavoritesSection() + (gpsNoticeHTML() || skeletonStopCards());
 const chip = el("weatherChip");
 if(chip) chip.style.display = "none";
 }

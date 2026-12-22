@@ -8,18 +8,22 @@
 // a aba volta a ficar visível. Ligou: o app procura a posição na hora.
 // Desligou: aparece o aviso. O plugin só diz "ligado/desligado", nunca posição.
 
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { GpsState, isNative } from "./gps-native.js";
 import { state } from "./state.js";
-import { ensureGps, restartGps, handleGpsError, setGpsRetryHandler } from "./gps.js";
+import { ensureGps, restartGps, handleGpsError, nativeGpsOn, onNativePosition } from "./gps.js";
 
-const GpsState = registerPlugin("GpsState");
-const isNative = () => { try{ return Capacitor.isNativePlatform(); }catch(e){ return false; } };
 
 let lastEnabled = null;
 
 export function applyGpsEnabled(enabled){
 const was = lastEnabled;
 lastEnabled = enabled;
+if(isNative()){
+// APK: a busca nativa continua registrada com o GPS desligado; ao ligar o Android
+// volta a entregar posições sozinho, então só atualiza a tela (sem reiniciar nada).
+if(enabled) nativeGpsOn(); else handleGpsError({ code: 2 });
+return;
+}
 if(enabled){
 if(state.gpsStatus === "ok") return;
 // Ligou (estava desligado) ou não há busca rodando: procura de novo na hora,
@@ -50,11 +54,10 @@ export async function initGpsState(){
 if(isNative()){
 try{
 GpsState.addListener("gpsChanged", ({ enabled }) => applyGpsEnabled(enabled));
+GpsState.addListener("position", onNativePosition);
 const { App } = await import("@capacitor/app");
 // voltando das configurações (GPS ou permissão), confere de novo
 App.addListener("appStateChange", ({ isActive }) => { if(isActive) recheckGps(); });
-// com o GPS fora, em vez de abrir buscas novas, pergunta ao Android se ele ligou
-setGpsRetryHandler(recheckGps);
 await recheckGps();
 }catch(e){ console.error("[BusBus] estado do GPS indisponível:", e); }
 return;
