@@ -4,12 +4,13 @@
 
 import { state } from "./state.js";
 import { metersBetween } from "./utils.js";
-import { updateMapUserPosition, clearMapUserPosition } from "./map.js";
-import { fetchStopsSilent, fetchWeather, renderGpsNotice, clearGpsNotice } from "./stops.js";
+import { updateMapUserPosition, clearMapUserPosition, updateStopMarkersOnMap } from "./map.js";
+import { fetchStopsSilent, fetchWeather, renderGpsNotice } from "./stops.js";
 
-// A posição do app vem SÓ do GPS do aparelho (nada de IP nem ponto padrão).
-// Sem GPS (desligado, sem permissão ou sem sinal) o app mantém a última
-// posição que o próprio GPS deu, avisa na tela e tenta de novo sozinho.
+// A posição do app vem SÓ do GPS do aparelho (nada de IP, "última posição"
+// ou ponto padrão). Sem GPS (desligado, sem permissão ou sem sinal) não há
+// posição: some a bolinha azul e a lista de paradas, o mapa só fica onde a
+// pessoa o deixou (ver map.js), o app avisa na tela e tenta de novo sozinho.
 // Quem não quer ser localizado desliga o GPS do celular.
 export const GPS_RETRY_MS = 5000;
 let gpsRetryTimer = null;
@@ -37,7 +38,6 @@ return;
 state.watchGpsId = navigator.geolocation.watchPosition(
 pos => {
 clearTimeout(gpsRetryTimer); gpsRetryTimer = null;
-if(state.gpsStatus !== "ok") clearGpsNotice();
 state.gpsStatus = "ok";
 closeGpsModal();
 setAndSaveCoord(pos.coords.latitude, pos.coords.longitude, "GPS Vivo");
@@ -58,15 +58,19 @@ startGpsTracking();
 
 // code 1 = sem permissão, 2 = GPS desligado/indisponível, 3 = sem sinal a tempo.
 // Com um fix recente, um timeout isolado não derruba nada (o watch segue).
-// Sem GPS, o app mantém a última posição que o GPS deu (se houver) — a bolinha
-// e as paradas ficam onde estavam —, avisa na tela e tenta de novo sozinho.
+// Sem GPS: some a posição (bolinha azul, paradas, clima), avisa na tela e tenta de novo sozinho.
 export function handleGpsError(err){
 const code = err && err.code;
 if(code === 3 && state.coord && state.gpsStatus === "ok") return;
 state.gpsStatus = code === 1 ? "denied" : code === 3 ? "nosignal" : code === -1 ? "unsupported" : "off";
 try{ if(state.watchGpsId != null) navigator.geolocation.clearWatch(state.watchGpsId); }catch(e){}
 state.watchGpsId = null;
-if(state.coord) state.locSource = "Última Conhecida";
+state.coord = null;
+state.locTimestamp = 0;
+state.stops = [];
+state.weather = null; // o clima era da posição antiga; busca de novo quando o GPS voltar
+clearMapUserPosition();
+updateStopMarkersOnMap();
 renderGpsNotice();
 if(code === 1 || code === 2) showGpsModal(state.gpsStatus);
 clearTimeout(gpsRetryTimer);
@@ -104,8 +108,6 @@ export function setAndSaveCoord(lat, lng, sourceName, timestamp = Date.now()){
 state.coord = { lat, lng };
 state.locSource = sourceName;
 state.locTimestamp = timestamp;
-// Guarda só posições que vieram do GPS: serve de "última posição" se o GPS for desligado.
-if(sourceName === "GPS Vivo"){ try{ localStorage.setItem("busbus_last_coord", JSON.stringify({ lat, lng, time: timestamp })); }catch(e){} }
 if(state.view === "stops"){
 updateMapUserPosition();
 const now = Date.now();

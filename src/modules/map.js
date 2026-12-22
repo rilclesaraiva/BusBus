@@ -63,13 +63,35 @@ initialCenterSet = false;
 }
 }
 
+const MAP_VIEW_KEY = "busbus_map_view";
+
+function persistMapView(){
+try{
+if(!leafletMap || state.view !== "stops") return; // só a vista da Home (os mapas de linha/ônibus não contam)
+const c = leafletMap.getCenter();
+localStorage.setItem(MAP_VIEW_KEY, JSON.stringify({ lat: c.lat, lng: c.lng, zoom: leafletMap.getZoom() }));
+}catch(e){}
+}
+
+export function loadSavedMapView(){
+try{
+const v = JSON.parse(localStorage.getItem(MAP_VIEW_KEY) || "null");
+if(v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && Number.isFinite(v.zoom)) return { center: [v.lat, v.lng], zoom: v.zoom };
+}catch(e){}
+return null;
+}
+
 export function initLeafletMapOnce(){
 const mapEl = el("mapContainer");
 if(!mapEl || leafletMap) return;
-const defaultCenter = state.coord ? [state.coord.lat, state.coord.lng] : [-1.4558, -48.4902];
+// Sem GPS, o mapa abre onde a pessoa o deixou da última vez (vista guardada
+// no aparelho); só na primeira vez de todas cai no centro de Belém. Isso é a
+// vista do mapa, não a posição da pessoa: não aparece bolinha nem paradas.
+const savedView = state.coord ? null : loadSavedMapView();
+const defaultCenter = state.coord ? [state.coord.lat, state.coord.lng] : (savedView ? savedView.center : [-1.4558, -48.4902]);
 const keepPrevView = state.lastMapView && (Date.now() - state.lastMapInteractionTs < 18000);
 const center = keepPrevView ? state.lastMapView.center : defaultCenter;
-const zoom = keepPrevView ? state.lastMapView.zoom : 16;
+const zoom = keepPrevView ? state.lastMapView.zoom : (savedView ? savedView.zoom : 16);
 leafletMap = L.map('mapContainer', {
 zoomControl: false, attributionControl: false, zoomAnimation: !prefersReducedMotion(), fadeAnimation: !prefersReducedMotion(), markerZoomAnimation: !prefersReducedMotion(), rotate: state.rotationEnabled, rotateControl: false,
 touchRotate: state.rotationEnabled, bearing: keepPrevView ? (state.lastMapView.bearing || 0) : 0
@@ -85,6 +107,7 @@ bearing: (typeof leafletMap.getBearing === "function") ? leafletMap.getBearing()
 state.lastMapInteractionTs = Date.now();
 };
 leafletMap.on('zoomend dragend rotate', saveMapView);
+leafletMap.on('moveend', persistMapView);
 // Só um arrasto feito pela pessoa (dragstart) desliga o seguimento; os
 // movimentos do próprio app (panTo/flyTo) não disparam esse evento.
 leafletMap.on('dragstart', () => setFollowUser(false));

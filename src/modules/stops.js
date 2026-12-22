@@ -162,7 +162,7 @@ ${state.rotationEnabled ? `
 </button>` : ""}
 </div>
 </div>
-<div id="statusArea">${state.coord ? gpsNoticeHTML() : ""}</div>
+<div id="statusArea"></div>
 <section id="stopList">${renderFavoritesSection()}${state.stops.length > 0 ? "" : (gpsNoticeHTML() || skeletonStopCards())}</section>
 `);
 try{ initLeafletMapOnce(); }catch(e){ console.error("[BusBus] mapa indisponível:", e); }
@@ -183,21 +183,11 @@ return msg ? statusHTML(msg, false, true, () => startGpsTracking()) : "";
 export function renderGpsNotice(){
 if(state.view !== "stops") return;
 const sub = el("subtitle");
-if(state.coord){
-// tem última posição do GPS: a tela fica como estava, com o aviso no topo da lista
-if(sub) sub.textContent = `Radar de ${state.radarRadius}m (última posição)`;
-const area = el("statusArea");
-if(area) area.innerHTML = gpsNoticeHTML();
-return;
-}
 if(sub) sub.textContent = gpsSubtitle();
 const list = el("stopList");
 if(list) list.innerHTML = renderFavoritesSection() + gpsNoticeHTML();
-}
-
-export function clearGpsNotice(){
-const area = el("statusArea");
-if(area) area.innerHTML = "";
+const chip = el("weatherChip");
+if(chip) chip.style.display = "none";
 }
 
 export function skeletonStopCards(n = 3){

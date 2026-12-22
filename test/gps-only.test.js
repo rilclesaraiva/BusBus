@@ -30,14 +30,23 @@ describe("localização só pelo GPS", () => {
     expect(gps.gpsProblemMessage()).toMatch(/desligada/);
   });
 
-  it("GPS desligado depois de uma posição boa: mantém a última posição do GPS", () => {
+  it("GPS desligado depois de uma posição boa: some posição, paradas e clima", () => {
     gps.startGpsTracking();
     watchCb({ coords: { latitude: -1.45, longitude: -48.49 } });
+    state.stops = [{ id: "1", name: "X", lat: -1.45, lng: -48.49 }];
+    state.weather = { temp: 30 };
     errCb({ code: 2 });
-    expect(state.coord).toEqual({ lat: -1.45, lng: -48.49 });
-    expect(state.locSource).toBe("Última Conhecida");
+    expect(state.coord).toBeNull();
+    expect(state.stops).toEqual([]);
+    expect(state.weather).toBeNull();
     expect(state.gpsStatus).toBe("off");
     expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it("nunca guarda posição no aparelho (só a vista do mapa é lembrada)", () => {
+    localStorage.removeItem("busbus_last_coord");
+    gps.setAndSaveCoord(-1.5, -48.5, "GPS Vivo");
+    expect(localStorage.getItem("busbus_last_coord")).toBeNull();
   });
 
   it("permissão negada e sem sinal têm mensagens próprias", () => {
@@ -90,14 +99,6 @@ describe("localização só pelo GPS", () => {
     watchCb({ coords: { latitude: -1.45, longitude: -48.49 } });
     expect(state.gpsStatus).toBe("ok");
     expect(state.coord).not.toBeNull();
-  });
-
-  it("só posição vinda do GPS é guardada como última posição", () => {
-    localStorage.removeItem("busbus_last_coord");
-    gps.setAndSaveCoord(-1.4, -48.4, "Última Conhecida");
-    expect(localStorage.getItem("busbus_last_coord")).toBeNull();
-    gps.setAndSaveCoord(-1.5, -48.5, "GPS Vivo");
-    expect(JSON.parse(localStorage.getItem("busbus_last_coord")).lat).toBe(-1.5);
   });
 });
 

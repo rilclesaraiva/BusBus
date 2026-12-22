@@ -14,14 +14,14 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 - Na busca, o texto de PONTO e o de LINHA são separados: o que você escreve numa aba não aparece na outra.
 - Ao tocar no clima do mapa, agora aparece a **previsão por hora** (próximas 12 horas, com temperatura e chance de chuva) no lugar do texto antigo.
 
-- A localização vem **só do GPS do aparelho** (sem estimativa por IP e sem ponto padrão em Belém; o ipapi.co deixou de ser usado). Se o GPS for desligado, o app mantém a última posição que o próprio GPS deu (a bolinha e as paradas ficam onde estavam, e o subtítulo diz "última posição"), mostra um aviso na tela e tenta de novo sozinho. Sem nenhuma posição anterior, aparece só o aviso.
+- A localização vem **só do GPS do aparelho** (sem estimativa por IP, sem "última posição" e sem ponto padrão em Belém; o ipapi.co deixou de ser usado). Se o GPS for desligado, somem a bolinha azul, a lista de paradas e o clima, e aparece um aviso; o mapa fica onde você o deixou da última vez (mesmo depois de fechar o app), e o app tenta de novo sozinho. Quem não quiser ser localizado é só desligar o GPS.
 - O app agora percebe o GPS do aparelho **na hora**: ao desligar a "Localização" do Android aparece um aviso emergente dizendo que o GPS precisa estar ligado, com o botão "Ligar GPS" que abre as configurações; ao ligar, o aviso some e o app já procura a sua posição. Também confere de novo ao voltar das configurações. Sem permissão de localização, o aviso pede a permissão.
 - Na previsão por hora, cada hora mostra o tipo de chuva por extenso (garoa, chuva fraca, pancada leve, chuva forte, pancada forte, trovoada). Chuva leve/rápida usa o sol com gotas e chuva moderada/forte usa a nuvem com chuva.
 
 ### Para quem mantém
 
 - `index.html`/`styles.css`/`nav.js`: removidos `.bottomNav` e `.navBtn`; novos `.headActions`/`.headBtn` e `.searchPill`. `updateHeaderAndNav` agora só alterna voltar × botões do topo.
-- `stops.js`: `stopsShown`, `showMoreStops`, `collapseStopsList`, `resetStopsList`, `stopsListControls`, `parseHourly`, `hourlyHTML`; `search.js`: `searchQueries`, `openSearchFromHome`; `gps.js`: sem `fallbackToIpOrStorage`; novos `handleGpsError`, `restartGps`, `showGpsModal`, `gpsProblemMessage`, `state.gpsStatus`; `busbus_last_coord` só grava fix do GPS ("GPS Vivo"); novo `gps-state.js` + plugin Android próprio `GpsStatePlugin.java` (receiver de `PROVIDERS_CHANGED_ACTION`, só liga/desliga, nunca posição), registrado em `MainActivity`; teste em `test/stops-pagination.test.js`.
+- `stops.js`: `stopsShown`, `showMoreStops`, `collapseStopsList`, `resetStopsList`, `stopsListControls`, `parseHourly`, `hourlyHTML`; `search.js`: `searchQueries`, `openSearchFromHome`; `gps.js`: sem `fallbackToIpOrStorage`; novos `handleGpsError`, `restartGps`, `showGpsModal`, `gpsProblemMessage`, `state.gpsStatus`; `busbus_last_coord` apagada (posição nunca é guardada); `map.js` guarda só a vista do mapa em `busbus_map_view` (`loadSavedMapView`); novo `gps-state.js` + plugin Android próprio `GpsStatePlugin.java` (receiver de `PROVIDERS_CHANGED_ACTION`, só liga/desliga, nunca posição), registrado em `MainActivity`; teste em `test/stops-pagination.test.js`.
 
 ## [1.9.0] — 2026-12-21
 
