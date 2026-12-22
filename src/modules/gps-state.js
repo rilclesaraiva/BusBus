@@ -10,14 +10,23 @@
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { state } from "./state.js";
-import { ensureGps, handleGpsError } from "./gps.js";
+import { ensureGps, restartGps, handleGpsError, setGpsRetryHandler } from "./gps.js";
 
 const GpsState = registerPlugin("GpsState");
 const isNative = () => { try{ return Capacitor.isNativePlatform(); }catch(e){ return false; } };
 
+let lastEnabled = null;
+
 export function applyGpsEnabled(enabled){
+const was = lastEnabled;
+lastEnabled = enabled;
 if(enabled){
-ensureGps(); // ligou: procura a posição imediatamente (sem reiniciar busca que já roda)
+if(state.gpsStatus === "ok") return;
+// Ligou (estava desligado) ou não há busca rodando: procura de novo na hora,
+// descartando qualquer busca que tenha nascido com o GPS desligado (ficaria
+// pendente e nunca responderia). Já ligado e com busca rodando (só "sem sinal"):
+// deixa o GPS continuar procurando, sem reiniciar.
+if(was === false || state.watchGpsId == null) restartGps();
 } else {
 handleGpsError({ code: 2 });
 }
@@ -43,7 +52,9 @@ try{
 GpsState.addListener("gpsChanged", ({ enabled }) => applyGpsEnabled(enabled));
 const { App } = await import("@capacitor/app");
 // voltando das configurações (GPS ou permissão), confere de novo
-App.addListener("appStateChange", ({ isActive }) => { if(isActive){ recheckGps(); ensureGps(); } });
+App.addListener("appStateChange", ({ isActive }) => { if(isActive) recheckGps(); });
+// com o GPS fora, em vez de abrir buscas novas, pergunta ao Android se ele ligou
+setGpsRetryHandler(recheckGps);
 await recheckGps();
 }catch(e){ console.error("[BusBus] estado do GPS indisponível:", e); }
 return;
@@ -52,7 +63,7 @@ try{
 document.addEventListener("visibilitychange", () => { if(!document.hidden) ensureGps(); });
 if(navigator.permissions && navigator.permissions.query){
 const st = await navigator.permissions.query({ name: "geolocation" });
-st.onchange = () => { if(st.state === "granted") ensureGps(); else handleGpsError({ code: 1 }); };
+st.onchange = () => { if(st.state === "granted") restartGps(); else handleGpsError({ code: 1 }); };
 }
 }catch(e){}
 }

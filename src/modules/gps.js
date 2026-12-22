@@ -12,7 +12,7 @@ import { fetchStopsSilent, fetchWeather, renderGpsNotice } from "./stops.js";
 // posição: some a bolinha azul e a lista de paradas, o mapa só fica onde a
 // pessoa o deixou (ver map.js), o app avisa na tela e tenta de novo sozinho.
 // Quem não quer ser localizado desliga o GPS do celular.
-export const GPS_RETRY_MS = 5000;
+export const GPS_RETRY_MS = 2500;
 let gpsRetryTimer = null;
 
 export function gpsProblemMessage(status = state.gpsStatus){
@@ -60,11 +60,37 @@ closeGpsModal();
 setAndSaveCoord(pos.coords.latitude, pos.coords.longitude, source);
 }
 
-// Liga/volta do GPS ou permissão: só procura de novo se não houver busca rodando
-// (vários avisos seguidos do Android não reiniciam nada).
+// Procura de novo, de verdade: descarta a busca atual (que pode ter nascido com
+// o GPS desligado e nunca mais responder) e começa outra. Avisos repetidos do
+// Android em sequência (menos de 1,5 s) valem como um só.
+let lastRestart = 0;
+export function restartGps(){
+const now = Date.now();
+if(now - lastRestart < 1500 && state.watchGpsId != null) return;
+lastRestart = now;
+try{ if(state.watchGpsId != null) navigator.geolocation.clearWatch(state.watchGpsId); }catch(e){}
+state.watchGpsId = null;
+startGpsTracking();
+}
+
+// Só começa busca se não houver nenhuma rodando (volta pra aba, etc.).
 export function ensureGps(){
 if(state.gpsStatus === "ok" || state.watchGpsId != null) return;
 startGpsTracking();
+}
+
+// Enquanto o GPS está desligado ou sem permissão, confere de tempos em tempos.
+// No APK o gps-state.js troca o que é conferido (pergunta ao Android se o GPS
+// ligou, em vez de abrir uma busca nova que ficaria pendente).
+let retryHandler = null;
+export function setGpsRetryHandler(fn){ retryHandler = fn; }
+function armRetry(){
+clearTimeout(gpsRetryTimer);
+gpsRetryTimer = setTimeout(async () => {
+gpsRetryTimer = null;
+try{ await (retryHandler ? retryHandler() : startGpsTracking()); }catch(e){}
+if(state.gpsStatus === "off" || state.gpsStatus === "denied") armRetry();
+}, GPS_RETRY_MS);
 }
 
 // code 1 = sem permissão, 2 = GPS desligado/indisponível, 3 = sem sinal a tempo.
@@ -90,7 +116,7 @@ updateStopMarkersOnMap();
 renderGpsNotice();
 if(hard) showGpsModal(state.gpsStatus);
 clearTimeout(gpsRetryTimer); gpsRetryTimer = null;
-if(hard) gpsRetryTimer = setTimeout(() => { gpsRetryTimer = null; startGpsTracking(); }, GPS_RETRY_MS);
+if(hard) armRetry();
 }
 
 // Aviso emergente (janela de baixo pra cima, como as outras): uma vez por

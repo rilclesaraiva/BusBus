@@ -95,7 +95,7 @@ describe("localização só pelo GPS", () => {
     expect(document.getElementById("gpsModalMark")).toBeNull();
   });
 
-  it("ligar o GPS (aviso do sistema) procura na hora, e avisos repetidos não reiniciam a busca", async () => {
+  it("ligar o GPS (aviso do sistema) procura na hora; avisos repetidos em seguida valem como um só", async () => {
     const st = await import("../src/modules/gps-state.js");
     gps.startGpsTracking();
     errCb({ code: 2 });
@@ -104,6 +104,31 @@ describe("localização só pelo GPS", () => {
     expect(state.watchGpsId).toBe(7);
     clearSpy.mockClear();
     st.applyGpsEnabled(true);
+    st.applyGpsEnabled(true);
+    expect(clearSpy).not.toHaveBeenCalled();
+    expect(state.watchGpsId).toBe(7);
+  });
+
+  it("desligar e ligar: a busca velha é descartada e nasce outra", async () => {
+    const st = await import("../src/modules/gps-state.js");
+    gps.startGpsTracking(); // busca pendente
+    st.applyGpsEnabled(false);
+    expect(clearSpy).toHaveBeenCalledWith(7);
+    expect(state.watchGpsId).toBeNull();
+    vi.advanceTimersByTime(2000);
+    st.applyGpsEnabled(true);
+    expect(state.watchGpsId).toBe(7);
+    watchCb({ coords: { latitude: -1.45, longitude: -48.49 } });
+    expect(state.gpsStatus).toBe("ok");
+  });
+
+  it("GPS já ligado e só sem sinal: a busca que roda não é reiniciada", async () => {
+    const st = await import("../src/modules/gps-state.js");
+    st.applyGpsEnabled(true);
+    gps.startGpsTracking();
+    errCb({ code: 3 }); // sem sinal: o watch continua
+    clearSpy.mockClear();
+    vi.advanceTimersByTime(5000);
     st.applyGpsEnabled(true);
     expect(clearSpy).not.toHaveBeenCalled();
     expect(state.watchGpsId).toBe(7);
