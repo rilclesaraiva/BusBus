@@ -7,7 +7,7 @@ import { metersBetween } from "./utils.js";
 import { updateMapUserPosition, clearMapUserPosition, updateStopMarkersOnMap } from "./map.js";
 import { fetchStopsSilent, fetchWeather, renderGpsNotice } from "./stops.js";
 
-// A posição do app vem SÓ do GPS do aparelho (nada de IP, "última posição"
+// A posição do app vem SÓ da localização do aparelho (GPS, Wi-Fi e rede móvel do Android; nada de IP, "última posição"
 // ou ponto padrão). Sem GPS (desligado, sem permissão ou sem sinal) não há
 // posição: some a bolinha azul e a lista de paradas, o mapa só fica onde a
 // pessoa o deixou (ver map.js), o app avisa na tela e tenta de novo sozinho.
@@ -30,29 +30,40 @@ export function startGpsTracking(){
 // o que podia levar vários segundos. Isso é o que deixava a troca de aba
 // lenta: a cada navTo('stops') o app jogava fora uma localização boa que
 // já tinha.
-if(state.watchGpsId) return;
+if(state.watchGpsId != null) return;
 if(!("geolocation" in navigator)){
 handleGpsError({ code: -1 });
 return;
 }
 state.watchGpsId = navigator.geolocation.watchPosition(
-pos => {
+pos => onFix(pos, "GPS Vivo"),
+err => handleGpsError(err),
+// GPS frio leva tempo pro primeiro sinal: timeout folgado, e o watch NUNCA é
+// derrubado por falta de sinal (derrubar zerava a busca do GPS a cada tentativa).
+{ enableHighAccuracy: true, timeout: 30000, maximumAge: 15000 }
+);
+// Primeiro ponto rápido pela localização do aparelho via Wi-Fi/rede móvel (não é IP:
+// é a localização do Android); o GPS refina assim que responder e passa a mandar.
+try{
+navigator.geolocation.getCurrentPosition(
+pos => { if(!(state.gpsStatus === "ok" && state.locSource === "GPS Vivo")) onFix(pos, "Wi-Fi/rede"); },
+() => {},
+{ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+);
+}catch(e){}
+}
+
+function onFix(pos, source){
 clearTimeout(gpsRetryTimer); gpsRetryTimer = null;
 state.gpsStatus = "ok";
 closeGpsModal();
-setAndSaveCoord(pos.coords.latitude, pos.coords.longitude, "GPS Vivo");
-},
-err => handleGpsError(err),
-{ enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
-);
+setAndSaveCoord(pos.coords.latitude, pos.coords.longitude, source);
 }
 
-// Reinicia a procura de posição (GPS acabou de ser ligado, a permissão foi
-// dada ou a pessoa voltou pro app): descarta um watch que ficou preso.
-export function restartGps(){
-clearTimeout(gpsRetryTimer); gpsRetryTimer = null;
-try{ if(state.watchGpsId != null) navigator.geolocation.clearWatch(state.watchGpsId); }catch(e){}
-state.watchGpsId = null;
+// Liga/volta do GPS ou permissão: só procura de novo se não houver busca rodando
+// (vários avisos seguidos do Android não reiniciam nada).
+export function ensureGps(){
+if(state.gpsStatus === "ok" || state.watchGpsId != null) return;
 startGpsTracking();
 }
 
@@ -63,8 +74,13 @@ export function handleGpsError(err){
 const code = err && err.code;
 if(code === 3 && state.coord && state.gpsStatus === "ok") return;
 state.gpsStatus = code === 1 ? "denied" : code === 3 ? "nosignal" : code === -1 ? "unsupported" : "off";
+// Só GPS desligado ou sem permissão derrubam a busca; "sem sinal" deixa o watch
+// rodando (o GPS segue procurando e o primeiro fix limpa o aviso sozinho).
+const hard = code === 1 || code === 2;
+if(hard){
 try{ if(state.watchGpsId != null) navigator.geolocation.clearWatch(state.watchGpsId); }catch(e){}
 state.watchGpsId = null;
+}
 state.coord = null;
 state.locTimestamp = 0;
 state.stops = [];
@@ -72,9 +88,9 @@ state.weather = null; // o clima era da posição antiga; busca de novo quando o
 clearMapUserPosition();
 updateStopMarkersOnMap();
 renderGpsNotice();
-if(code === 1 || code === 2) showGpsModal(state.gpsStatus);
-clearTimeout(gpsRetryTimer);
-if(code !== -1) gpsRetryTimer = setTimeout(() => { gpsRetryTimer = null; startGpsTracking(); }, GPS_RETRY_MS);
+if(hard) showGpsModal(state.gpsStatus);
+clearTimeout(gpsRetryTimer); gpsRetryTimer = null;
+if(hard) gpsRetryTimer = setTimeout(() => { gpsRetryTimer = null; startGpsTracking(); }, GPS_RETRY_MS);
 }
 
 // Aviso emergente (janela de baixo pra cima, como as outras): uma vez por

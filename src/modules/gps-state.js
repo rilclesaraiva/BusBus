@@ -10,14 +10,14 @@
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { state } from "./state.js";
-import { restartGps, handleGpsError } from "./gps.js";
+import { ensureGps, handleGpsError } from "./gps.js";
 
 const GpsState = registerPlugin("GpsState");
 const isNative = () => { try{ return Capacitor.isNativePlatform(); }catch(e){ return false; } };
 
 export function applyGpsEnabled(enabled){
 if(enabled){
-if(state.gpsStatus !== "ok") restartGps(); // ligou: procura a posição imediatamente
+ensureGps(); // ligou: procura a posição imediatamente (sem reiniciar busca que já roda)
 } else {
 handleGpsError({ code: 2 });
 }
@@ -43,16 +43,16 @@ try{
 GpsState.addListener("gpsChanged", ({ enabled }) => applyGpsEnabled(enabled));
 const { App } = await import("@capacitor/app");
 // voltando das configurações (GPS ou permissão), confere de novo
-App.addListener("appStateChange", ({ isActive }) => { if(isActive){ recheckGps(); if(state.gpsStatus !== "ok") restartGps(); } });
+App.addListener("appStateChange", ({ isActive }) => { if(isActive){ recheckGps(); ensureGps(); } });
 await recheckGps();
 }catch(e){ console.error("[BusBus] estado do GPS indisponível:", e); }
 return;
 }
 try{
-document.addEventListener("visibilitychange", () => { if(!document.hidden && state.gpsStatus !== "ok") restartGps(); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden) ensureGps(); });
 if(navigator.permissions && navigator.permissions.query){
 const st = await navigator.permissions.query({ name: "geolocation" });
-st.onchange = () => { if(st.state === "granted") restartGps(); else handleGpsError({ code: 1 }); };
+st.onchange = () => { if(st.state === "granted") ensureGps(); else handleGpsError({ code: 1 }); };
 }
 }catch(e){}
 }

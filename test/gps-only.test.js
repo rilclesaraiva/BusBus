@@ -4,7 +4,7 @@ import { state } from "../src/modules/state.js";
 import * as gps from "../src/modules/gps.js";
 import { weatherEmoji, weatherLabel } from "../src/modules/stops.js";
 
-let watchCb, errCb;
+let watchCb, errCb, netCb, clearSpy;
 beforeEach(() => {
   vi.useFakeTimers();
   state.coord = null; state.watchGpsId = null; state.view = "config"; state.stops = [{ id: "1" }];
@@ -15,7 +15,8 @@ beforeEach(() => {
   globalThis.fetch = vi.fn(async () => { throw new Error("rede não deveria ser usada pela localização"); });
   Object.defineProperty(globalThis.navigator, "geolocation", { configurable: true, value: {
     watchPosition: (ok, err) => { watchCb = ok; errCb = err; return 7; },
-    clearWatch: vi.fn(),
+    getCurrentPosition: (ok) => { netCb = ok; },
+    clearWatch: (clearSpy = vi.fn()),
   } });
 });
 afterEach(() => { vi.useRealTimers(); });
@@ -58,6 +59,20 @@ describe("localização só pelo GPS", () => {
     gps.startGpsTracking();
     errCb({ code: 3 });
     expect(state.gpsStatus).toBe("nosignal");
+    // sem sinal não derruba a busca: o GPS segue procurando
+    expect(state.watchGpsId).toBe(7);
+  });
+
+  it("primeiro ponto rápido por Wi-Fi/rede e depois o GPS assume", () => {
+    gps.startGpsTracking();
+    netCb({ coords: { latitude: -1.46, longitude: -48.5 } });
+    expect(state.coord).toEqual({ lat: -1.46, lng: -48.5 });
+    expect(state.locSource).toBe("Wi-Fi/rede");
+    expect(state.gpsStatus).toBe("ok");
+    watchCb({ coords: { latitude: -1.45, longitude: -48.49 } });
+    expect(state.locSource).toBe("GPS Vivo");
+    netCb({ coords: { latitude: -1.9, longitude: -48.9 } }); // resposta atrasada da rede não sobrescreve o GPS
+    expect(state.coord).toEqual({ lat: -1.45, lng: -48.49 });
   });
 
   it("timeout isolado com posição boa não derruba nada", () => {
@@ -80,15 +95,18 @@ describe("localização só pelo GPS", () => {
     expect(document.getElementById("gpsModalMark")).toBeNull();
   });
 
-  it("ligar o GPS (aviso do sistema) reinicia a procura na hora", async () => {
+  it("ligar o GPS (aviso do sistema) procura na hora, e avisos repetidos não reiniciam a busca", async () => {
     const st = await import("../src/modules/gps-state.js");
     gps.startGpsTracking();
     errCb({ code: 2 });
-    state.watchGpsId = null;
-    watchCb = null;
+    expect(state.watchGpsId).toBeNull();
     st.applyGpsEnabled(true);
     expect(state.watchGpsId).toBe(7);
-    expect(typeof watchCb).toBe("function");
+    clearSpy.mockClear();
+    st.applyGpsEnabled(true);
+    st.applyGpsEnabled(true);
+    expect(clearSpy).not.toHaveBeenCalled();
+    expect(state.watchGpsId).toBe(7);
   });
 
   it("tenta de novo sozinho e, voltando o GPS, recupera a posição", () => {

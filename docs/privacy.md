@@ -12,7 +12,7 @@ O BusBus é um app gratuito e independente de rastreamento de ônibus de Belém 
 
 ## Localização
 
-O BusBus pede permissão de localização só pra mostrar no mapa as paradas e ônibus mais próximos de você e calcular distâncias. Pra isso, **a sua posição é enviada** ao proxy do BusBus e ao serviço de previsão do tempo (detalhes abaixo). O código do proxy (público, em `worker.js` e `worker-socket.js`) só repassa a consulta e devolve a resposta, e não grava a posição. A posição vem só do GPS do aparelho: o app não usa IP nem localização aproximada. O app não guarda a sua posição: só lembra, no seu aparelho, a região do mapa que você estava olhando, pra abrir no mesmo lugar. Se você negar a permissão ou desligar o GPS, somem a bolinha e as paradas próximas, o app avisa e continua funcionando (busca, rota e favoritos).
+O BusBus pede permissão de localização só pra mostrar no mapa as paradas e ônibus mais próximos de você e calcular distâncias. Pra isso, **a sua posição é enviada** ao proxy do BusBus e ao serviço de previsão do tempo (detalhes abaixo). O código do proxy (público, em `worker.js` e `worker-socket.js`) só repassa a consulta e devolve a resposta, e não grava a posição. A posição vem só da localização do aparelho (GPS, Wi-Fi e rede móvel, pelo próprio Android): o app não usa IP. O app não guarda a sua posição: só lembra, no seu aparelho, a região do mapa que você estava olhando, pra abrir no mesmo lugar. Se você negar a permissão ou desligar o GPS, somem a bolinha e as paradas próximas, o app avisa e continua funcionando (busca, rota e favoritos).
 
 ## Pra quem vai o quê
 
