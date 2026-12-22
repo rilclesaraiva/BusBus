@@ -89,26 +89,36 @@ leafletMap.on('zoomend dragend rotate', saveMapView);
 // movimentos do próprio app (panTo/flyTo) não disparam esse evento.
 leafletMap.on('dragstart', () => setFollowUser(false));
 watchPinchPan(leafletMap, () => setFollowUser(false));
-const userSvgIcon = L.divIcon({
-className: 'user-pin-marker',
-html: `<div style="width:18px;height:18px;background:#2563eb;border:3px solid #ffffff;border-radius:50%;box-shadow:0 0 10px rgba(37,99,235,0.7);"></div>`,
-iconSize: [18, 18], iconAnchor: [9, 9]
-});
-// interactive:false deixa o toque passar pra parada que estiver embaixo;
-// zIndexOffset alto mantém a bolinha sempre acima das paradas (que ficam
-// semitransparente só quando coincidem, ver updateUserMarkerOverlap).
-// A bolinha nasce na posição real da pessoa, não no centro do enquadramento
-// restaurado (que pode estar numa parada distante); sem GPS ainda, usa o centro.
-const userStart = state.coord ? [state.coord.lat, state.coord.lng] : center;
-userMarker = L.marker(userStart, { icon: userSvgIcon, interactive: false, keyboard: false, zIndexOffset: 100000 }).addTo(leafletMap);
+// A bolinha azul só existe com posição real do GPS (nunca no centro do mapa).
+ensureUserMarker();
 leafletMap.on('zoomend moveend', updateUserMarkerOverlap);
 stopMarkersGroup = L.layerGroup().addTo(leafletMap);
 if(state.stops.length > 0) updateStopMarkersOnMap();
 }
 
+const userSvgIcon = () => L.divIcon({
+className: 'user-pin-marker',
+html: `<div style="width:18px;height:18px;background:#2563eb;border:3px solid #ffffff;border-radius:50%;box-shadow:0 0 10px rgba(37,99,235,0.7);"></div>`,
+iconSize: [18, 18], iconAnchor: [9, 9]
+});
+
+// interactive:false deixa o toque passar pra parada que estiver embaixo;
+// zIndexOffset alto mantém a bolinha sempre acima das paradas (que ficam
+// semitransparente só quando coincidem, ver updateUserMarkerOverlap).
+function ensureUserMarker(){
+if(userMarker || !leafletMap || !state.coord) return;
+userMarker = L.marker([state.coord.lat, state.coord.lng], { icon: userSvgIcon(), interactive: false, keyboard: false, zIndexOffset: 100000 }).addTo(leafletMap);
+}
+
+// GPS perdido: a bolinha azul some (não fica uma posição velha no mapa).
+export function clearMapUserPosition(){
+try{ if(userMarker){ userMarker.remove(); userMarker = null; } }catch(e){}
+}
+
 export function updateMapUserPosition(){
 try{
 if(!leafletMap && state.view === "stops") initLeafletMapOnce();
+ensureUserMarker();
 if(userMarker && state.coord){
 userMarker.setLatLng([state.coord.lat, state.coord.lng]);
 updateUserMarkerOverlap();

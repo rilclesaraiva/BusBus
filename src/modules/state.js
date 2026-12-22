@@ -19,6 +19,7 @@ export let state = {
 view: "stops",
 coord: null,
 locSource: "Buscando...",
+gpsStatus: "searching", // "searching" | "ok" | "denied" | "off" | "nosignal" | "unsupported" — só o GPS do aparelho dá posição
 locTimestamp: null,
 radarRadius: 600,
 rotationEnabled: false,

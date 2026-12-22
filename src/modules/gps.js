@@ -3,9 +3,24 @@
 // Texto completo: https://github.com/rilclesaraiva/BusBus/blob/main/LICENSE
 
 import { state } from "./state.js";
-import { metersBetween, fetchWithTimeout } from "./utils.js";
-import { updateMapUserPosition } from "./map.js";
-import { fetchStopsSilent, fetchWeather } from "./stops.js";
+import { metersBetween } from "./utils.js";
+import { updateMapUserPosition, clearMapUserPosition } from "./map.js";
+import { fetchStopsSilent, fetchWeather, renderGpsNotice } from "./stops.js";
+
+// A posição do app vem SÓ do GPS do aparelho. Sem GPS (desligado, sem
+// permissão ou sem sinal) não há posição: nada de "última conhecida", IP ou
+// ponto padrão — o app avisa na tela e tenta de novo sozinho. Quem não quer
+// ser localizado desliga o GPS do celular.
+export const GPS_RETRY_MS = 5000;
+let gpsRetryTimer = null;
+
+export function gpsProblemMessage(status = state.gpsStatus){
+if(status === "denied") return "O BusBus está sem permissão de localização. Ative nas configurações do aparelho para ver as paradas perto de você.";
+if(status === "off") return "A localização do aparelho está desligada. Ligue o GPS para ver as paradas perto de você.";
+if(status === "nosignal") return "Ainda sem sinal de GPS. Vá para um lugar aberto; o BusBus tenta de novo sozinho.";
+if(status === "unsupported") return "Este aparelho não oferece localização para o BusBus.";
+return "";
+}
 
 export function startGpsTracking(){
 // Se já existe um watch rodando, ele continua valendo — reiniciar aqui
@@ -15,28 +30,43 @@ export function startGpsTracking(){
 // lenta: a cada navTo('stops') o app jogava fora uma localização boa que
 // já tinha.
 if(state.watchGpsId) return;
-if("geolocation" in navigator){
+if(!("geolocation" in navigator)){
+handleGpsError({ code: -1 });
+return;
+}
 state.watchGpsId = navigator.geolocation.watchPosition(
 pos => {
+clearTimeout(gpsRetryTimer); gpsRetryTimer = null;
+state.gpsStatus = "ok";
 setAndSaveCoord(pos.coords.latitude, pos.coords.longitude, "GPS Vivo");
 },
-err => {
-fallbackToIpOrStorage();
-},
+err => handleGpsError(err),
 { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
 );
-} else {
-fallbackToIpOrStorage();
 }
+
+// code 1 = sem permissão, 2 = GPS desligado/indisponível, 3 = sem sinal a tempo.
+// Com um fix recente, um timeout isolado não derruba a posição (o watch segue).
+export function handleGpsError(err){
+const code = err && err.code;
+if(code === 3 && state.coord) return;
+state.gpsStatus = code === 1 ? "denied" : code === 3 ? "nosignal" : code === -1 ? "unsupported" : "off";
+try{ if(state.watchGpsId != null) navigator.geolocation.clearWatch(state.watchGpsId); }catch(e){}
+state.watchGpsId = null;
+state.coord = null;
+state.locTimestamp = 0;
+state.stops = [];
+state.weather = null; // o clima era da posição antiga; busca de novo quando o GPS voltar
+clearMapUserPosition();
+renderGpsNotice();
+clearTimeout(gpsRetryTimer);
+if(code !== -1) gpsRetryTimer = setTimeout(() => { gpsRetryTimer = null; startGpsTracking(); }, GPS_RETRY_MS);
 }
 
 export function setAndSaveCoord(lat, lng, sourceName, timestamp = Date.now()){
 state.coord = { lat, lng };
 state.locSource = sourceName;
 state.locTimestamp = timestamp;
-try {
-localStorage.setItem("busbus_last_coord", JSON.stringify({ lat, lng, sourceName, time: timestamp }));
-} catch(e){}
 if(state.view === "stops"){
 updateMapUserPosition();
 const now = Date.now();
@@ -55,26 +85,4 @@ state.lastWeatherFetchTs = now;
 fetchWeather(lat, lng);
 }
 }
-}
-
-export async function fallbackToIpOrStorage(){
-try {
-const saved = localStorage.getItem("busbus_last_coord");
-if(saved){
-const parsed = JSON.parse(saved);
-if(parsed && parsed.lat && parsed.lng){
-setAndSaveCoord(parsed.lat, parsed.lng, "Última Conhecida", parsed.time || Date.now() - 120000);
-return;
-}
-}
-} catch(e){}
-try {
-const res = await fetchWithTimeout("https://ipapi.co/json/");
-const ipData = await res.json();
-if(ipData && ipData.latitude && ipData.longitude){
-setAndSaveCoord(ipData.latitude, ipData.longitude, "Aproximado (IP)");
-return;
-}
-} catch(e){}
-setAndSaveCoord(-1.4558, -48.4902, "Padrão Belém");
 }

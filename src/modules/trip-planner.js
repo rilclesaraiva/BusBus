@@ -5,6 +5,7 @@
 import L from "leaflet";
 import { state, CITY } from "./state.js";
 import { el, jsStr, escapeHTML, pick, statusHTML, errMsg, metersBetween, bearingBetween, mapLoadingHTML, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
+import { gpsProblemMessage } from "./gps.js";
 import { walkIcon, busIcon, locIcon } from "./icons.js";
 import { api, getPatternSegments, fetchLinesAtStop, fetchScheduledLinesAtStop, ensureAllPoints, ensureAllLines, nominatimReverse, nominatimSearch, patternCache } from "./api.js";
 import { addBaseMapLayers, updateCompassIcon, resetOrientation } from "./map.js";
@@ -287,6 +288,11 @@ el("tripOriginInput").value = tripOrigin.label;
 el("tripOriginSuggest").innerHTML = "";
 refreshPlanBtn();
 updateTripClearBtn("o");
+} else {
+// sem GPS do aparelho não há "minha localização": avisa em vez de não fazer nada
+const sug = el("tripOriginSuggest");
+const msg = gpsProblemMessage() || "Ainda buscando a sua localização. Tente de novo em instantes.";
+if(sug) sug.innerHTML = `<div class="status err" role="alert"><span>${msg}</span></div>`;
 }
 }
 

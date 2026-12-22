@@ -129,7 +129,9 @@ padding:14px 12px 12px;margin:0 20px 12px;}
 .hourlyItem{flex:0 0 25%;min-width:64px;text-align:center;scroll-snap-align:start;padding:4px 0;}
 .hTime{font-size:14px;font-weight:500;color:var(--ink-soft);}
 .hourlyItem.now .hTime{color:var(--ink);font-weight:700;}
-.hIcon{font-size:26px;line-height:1;margin:12px 0;}
+.hIcon{font-size:26px;line-height:1;margin:12px 0 10px;}
+.hLabel{font-size:11px;color:var(--ink-soft);margin:-6px 2px 8px;line-height:1.2;min-height:13px;}
+.hLabel.strong{color:var(--ink);font-weight:700;}
 .hTemp{font-size:18px;font-weight:700;color:var(--ink);}
 .hProb{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--ink-soft);margin-top:4px;min-height:16px;}
 .hProb svg{color:#4a90e2;}

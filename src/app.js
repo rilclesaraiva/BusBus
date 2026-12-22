@@ -55,16 +55,9 @@ applyTheme(state.theme);
 try{ history.replaceState({ label: "stops" }, "", "#stops"); }catch(e){ console.error("[BusBus] replaceState bloqueado:", e); }
 renderStopsScreenStructure();
 updateBellDot();
-try{
-  const saved = localStorage.getItem("busbus_last_coord");
-  if(saved){
-    const parsed = JSON.parse(saved);
-    if(parsed && parsed.lat && parsed.lng){
-      const { setAndSaveCoord } = await import("./modules/gps.js");
-      setAndSaveCoord(parsed.lat, parsed.lng, "Última Conhecida", parsed.time || Date.now());
-    }
-  }
-}catch(e){}
+// A posição vem só do GPS do aparelho: apaga a "última posição" que versões
+// antigas guardavam no aparelho (não é mais usada).
+try{ localStorage.removeItem("busbus_last_coord"); }catch(e){}
 startGpsTracking();
 setupNativeIntegrations();
 

@@ -64,11 +64,10 @@ O BusBus é construído sobre serviços gratuitos e de código aberto. A lista c
 - [Photon (Komoot)](https://photon.komoot.io) — busca de endereço enquanto você digita (dados do OpenStreetMap, ODbL)
 - [Leaflet](https://leafletjs.com) — biblioteca de mapa interativo (BSD-2-Clause)
 - [Open-Meteo](https://open-meteo.com) — previsão do tempo (CC BY 4.0)
-- [ipapi.co](https://ipapi.co) — localização aproximada por IP (fallback)
 
 ## 🔒 Privacidade e permissões
 
-O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); se o GPS falhar, o ipapi.co estima um local aproximado pelo seu IP. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho. A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
+O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); a posição vem só do GPS do aparelho (sem IP, sem "última conhecida"): desligando o GPS, o app deixa de saber onde você está. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho. A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
 
 ## 🤖 Feito com apoio de IA ("vibe coding")
 

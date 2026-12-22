@@ -19,22 +19,44 @@ import {
 // parada/linha. Só funciona porque as chamadas ficam dentro de funções, não
 // no topo do módulo.
 import { pushNav, updateHeaderAndNav, bumpNavToken, navToken } from "./nav.js";
-import { startGpsTracking } from "./gps.js";
+import { startGpsTracking, gpsProblemMessage } from "./gps.js";
 import { openModal } from "./settings.js";
 
+// Chuva leve/rápida (garoa, fraca, pancada leve) usa o sol com nuvem e gotas;
+// chuva moderada e forte usa a nuvem com chuva. A diferença entre moderada e
+// forte vem no texto (weatherLabel).
 export function weatherEmoji(code){
 if(code === 0) return "☀️";
 if(code === 1 || code === 2) return "🌤️";
 if(code === 3) return "☁️";
 if(code === 45 || code === 48) return "🌫️";
-if(code >= 51 && code <= 57) return "🌦️";
-if(code >= 61 && code <= 67) return "🌧️";
+if((code >= 51 && code <= 57) || code === 61 || code === 80) return "🌦️";
+if(code === 63 || code === 65 || code === 66 || code === 67 || code === 81 || code === 82) return "🌧️";
 if(code >= 71 && code <= 77) return "🌨️";
-if(code >= 80 && code <= 82) return "🌧️";
 if(code === 85 || code === 86) return "🌨️";
 if(code >= 95) return "⛈️";
 return "🌡️";
 }
+
+export function weatherLabel(code){
+if(code === 0) return "Céu limpo";
+if(code === 1) return "Poucas nuvens";
+if(code === 2) return "Parcialmente nublado";
+if(code === 3) return "Nublado";
+if(code === 45 || code === 48) return "Neblina";
+if(code >= 51 && code <= 57) return "Garoa";
+if(code === 61 || code === 66) return "Chuva fraca";
+if(code === 63) return "Chuva";
+if(code === 65 || code === 67) return "Chuva forte";
+if(code === 80) return "Pancada leve";
+if(code === 81) return "Pancada";
+if(code === 82) return "Pancada forte";
+if((code >= 71 && code <= 77) || code === 85 || code === 86) return "Neve";
+if(code >= 95) return "Trovoada";
+return "";
+}
+
+export const STRONG_RAIN_CODES = [65, 67, 82, 95, 96, 99];
 
 // Open-Meteo devolve colunas paralelas (time[], temperature_2m[]…); vira uma
 // lista de horas {hora, code, temp, prob}. Dados ausentes viram lista vazia.
@@ -56,6 +78,7 @@ return `<div class="hourlyTitle">Previsão por hora</div>
 <div class="hourlyItem${i === 0 ? " now" : ""}">
 <div class="hTime">${escapeHTML(x.hora)}</div>
 <div class="hIcon">${weatherEmoji(x.code)}</div>
+<div class="hLabel${STRONG_RAIN_CODES.includes(x.code) ? " strong" : ""}">${weatherLabel(x.code)}</div>
 <div class="hTemp">${x.temp}°</div>
 <div class="hProb">${x.prob != null ? `${drop}${x.prob}%` : ""}</div>
 </div>`).join("")}</div>`;
@@ -118,7 +141,7 @@ const subtitleEl = el("subtitle");
 if(subtitleEl){
 subtitleEl.textContent = state.coord
 ? `Radar de ${state.radarRadius}m (${state.locSource})`
-: "Buscando sua localização…";
+: gpsSubtitle();
 }
 resetStopsList(); // cada vez que a Home é montada, a lista volta a mostrar só as 10 primeiras
 render(`
@@ -140,11 +163,31 @@ ${state.rotationEnabled ? `
 </div>
 </div>
 <div id="statusArea"></div>
-<section id="stopList">${renderFavoritesSection()}${state.stops.length > 0 ? "" : skeletonStopCards()}</section>
+<section id="stopList">${renderFavoritesSection()}${state.stops.length > 0 ? "" : (gpsNoticeHTML() || skeletonStopCards())}</section>
 `);
 try{ initLeafletMapOnce(); }catch(e){ console.error("[BusBus] mapa indisponível:", e); }
 if(state.stops.length > 0) renderStopsListOnly();
 if(state.weather) renderWeatherChip();
+}
+
+function gpsSubtitle(){
+return state.gpsStatus === "searching" ? "Buscando sua localização…" : "Sem localização do aparelho";
+}
+
+// Sem GPS: aviso no lugar da lista de paradas (favoritas continuam aparecendo).
+export function gpsNoticeHTML(){
+const msg = gpsProblemMessage();
+return msg ? statusHTML(msg, false, true, () => startGpsTracking()) : "";
+}
+
+export function renderGpsNotice(){
+if(state.view !== "stops") return;
+const sub = el("subtitle");
+if(sub) sub.textContent = gpsSubtitle();
+const list = el("stopList");
+if(list) list.innerHTML = renderFavoritesSection() + gpsNoticeHTML();
+const chip = el("weatherChip");
+if(chip) chip.style.display = "none";
 }
 
 export function skeletonStopCards(n = 3){
