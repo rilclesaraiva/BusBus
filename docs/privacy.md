@@ -6,7 +6,7 @@ permalink: /privacy
 
 # Política de Privacidade — BusBus
 
-Última atualização: 21 de dezembro de 2026
+Última atualização: 22 de dezembro de 2026
 
 O BusBus é um app gratuito e independente de rastreamento de ônibus de Belém (PA), feito por uma única pessoa (rilclesaraiva) como projeto pessoal. Esta página descreve, de forma direta, tudo o que o app envia pela rede e o que fica guardado no seu aparelho. O código do app e do proxy é aberto: [github.com/rilclesaraiva/BusBus](https://github.com/rilclesaraiva/BusBus).
 
@@ -26,7 +26,7 @@ Cada um desses serviços trata os dados que recebe conforme a política dele. O 
 
 ## O que fica salvo no seu aparelho
 
-Paradas favoritas, histórico de busca, tema e outras preferências (raio de busca, mapa, aviso de atualização), a última posição conhecida, a última versão publicada que o app viu (com as notas), quais avisos você já viu e a foto do desenvolvedor mostrada na tela Sobre ficam salvos apenas no seu aparelho, no armazenamento do próprio navegador ou app. Pra apagar tudo, limpe os dados do app ou desinstale.
+Paradas favoritas, histórico de busca, tema e outras preferências (raio de busca, mapa, aviso de atualização), a região do mapa que você estava vendo, a última versão publicada que o app viu (com as notas), quais avisos você já viu e a foto do desenvolvedor mostrada na tela Sobre ficam salvos apenas no seu aparelho, no armazenamento do próprio navegador ou app. Pra apagar tudo, limpe os dados do app ou desinstale.
 
 ## O que o BusBus não faz
 
