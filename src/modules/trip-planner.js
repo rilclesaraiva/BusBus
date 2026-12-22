@@ -283,13 +283,13 @@ setTimeout(() => { if(tripMap) tripMap.invalidateSize(); }, 150);
 
 export function useMyLocationForTrip(){
 if(state.coord){
-tripOrigin = { lat: state.coord.lat, lng: state.coord.lng, label: "Minha localização atual" };
+tripOrigin = { lat: state.coord.lat, lng: state.coord.lng, label: state.gpsStatus === "ok" ? "Minha localização atual" : "Última posição conhecida" };
 el("tripOriginInput").value = tripOrigin.label;
 el("tripOriginSuggest").innerHTML = "";
 refreshPlanBtn();
 updateTripClearBtn("o");
 } else {
-// sem GPS do aparelho não há "minha localização": avisa em vez de não fazer nada
+// sem nenhuma posição do GPS não há "minha localização": avisa em vez de não fazer nada
 const sug = el("tripOriginSuggest");
 const msg = gpsProblemMessage() || "Ainda buscando a sua localização. Tente de novo em instantes.";
 if(sug) sug.innerHTML = `<div class="status err" role="alert"><span>${msg}</span></div>`;

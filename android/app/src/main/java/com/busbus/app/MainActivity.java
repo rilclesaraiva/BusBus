@@ -7,6 +7,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Plugin próprio: avisa quando o GPS do aparelho liga/desliga (GpsStatePlugin).
+        registerPlugin(GpsStatePlugin.class);
         super.onCreate(savedInstanceState);
         // Reforço nativo do "overscroll-behavior: none" do CSS (styles.css):
         // em algumas versões do WebView do sistema, o CSS sozinho não é

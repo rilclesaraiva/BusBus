@@ -30,6 +30,7 @@ await import("leaflet-rotate");
 
 import { state, loadPersistedSettings, applyTheme } from "./modules/state.js";
 import { startGpsTracking } from "./modules/gps.js";
+import { initGpsState, openGpsSettings } from "./modules/gps-state.js";
 import { renderStopsScreenStructure } from "./modules/stops.js";
 import { updateBellDot } from "./modules/messages.js";
 import "./modules/nav.js"; // registra o listener de popstate como efeito de módulo
@@ -55,10 +56,19 @@ applyTheme(state.theme);
 try{ history.replaceState({ label: "stops" }, "", "#stops"); }catch(e){ console.error("[BusBus] replaceState bloqueado:", e); }
 renderStopsScreenStructure();
 updateBellDot();
-// A posição vem só do GPS do aparelho: apaga a "última posição" que versões
-// antigas guardavam no aparelho (não é mais usada).
-try{ localStorage.removeItem("busbus_last_coord"); }catch(e){}
+// Última posição que o GPS deu (só serve até o GPS responder de novo).
+try{
+  const saved = localStorage.getItem("busbus_last_coord");
+  if(saved){
+    const parsed = JSON.parse(saved);
+    if(parsed && parsed.lat && parsed.lng){
+      const { setAndSaveCoord } = await import("./modules/gps.js");
+      setAndSaveCoord(parsed.lat, parsed.lng, "Última Conhecida", parsed.time || Date.now());
+    }
+  }
+}catch(e){}
 startGpsTracking();
+initGpsState();
 setupNativeIntegrations();
 
 // Campo de busca perde o foco ao tocar fora ou quando o teclado fecha.
@@ -151,7 +161,7 @@ Object.assign(window, {
   planTrip, useMyLocationForTrip, handleTripGeo, selectTripGeo, selectTripResult, clearTripField,
   resetTripMapOrientation,
   setRadius, saveRotationEnabled, setTheme, setMapTheme, setNotices,
-  closeModal,
+  closeModal, openGpsSettings,
   checkForUpdate, downloadUpdate, dismissUpdatePanel, toggleUpdateBellMenu, postponeUpdate,
   confirmExitApp,
 });

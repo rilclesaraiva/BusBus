@@ -67,7 +67,7 @@ O BusBus é construído sobre serviços gratuitos e de código aberto. A lista c
 
 ## 🔒 Privacidade e permissões
 
-O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); a posição vem só do GPS do aparelho (sem IP, sem "última conhecida"): desligando o GPS, o app deixa de saber onde você está. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho. A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
+O app pede permissão de localização só pra mostrar as paradas e ônibus mais próximos de você. Pra isso, sua posição é enviada ao proxy do BusBus (que repassa a consulta ao serviço de dados de transporte de Belém) e ao Open-Meteo (previsão do tempo); a posição vem só do GPS do aparelho (sem IP): desligando o GPS, o app só mantém a última posição que o GPS deu, guardada no aparelho. O código do proxy não grava nada. Não tem conta, anúncios nem ferramentas de análise, e favoritos, histórico e preferências ficam só no seu aparelho. A [política de privacidade](https://rilclesaraiva.github.io/BusBus/privacy) lista cada serviço e o que ele recebe.
 
 ## 🤖 Feito com apoio de IA ("vibe coding")
 
