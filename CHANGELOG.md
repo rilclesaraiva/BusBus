@@ -6,6 +6,16 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 
 ## [Unreleased]
 
+### Para quem usa
+
+- Tela inicial reestruturada: a barra de navegação inferior saiu. No topo ficam o sino de mensagens, o botão **Rota** e o botão **Ajustes** (canto direito), e acima do mapa há uma busca em formato de pílula que abre a tela de busca. As outras telas (busca, rota, ajustes) agora têm o botão de voltar no topo.
+- Lista de "paradas próximas": mostra 10 por vez. O botão "Ver mais" abre mais 10 a cada toque; ao chegar ao fim, o botão vira "Fechar lista". Tocar no título também fecha a lista; para abrir de novo, só pelo botão.
+
+### Para quem mantém
+
+- `index.html`/`styles.css`/`nav.js`: removidos `.bottomNav` e `.navBtn`; novos `.headActions`/`.headBtn` e `.searchPill`. `updateHeaderAndNav` agora só alterna voltar × botões do topo.
+- `stops.js`: `stopsShown`, `showMoreStops`, `closeStopsList`, `resetStopsList`, `stopsListControls`; teste em `test/stops-pagination.test.js`.
+
 ## [1.9.0] — 2026-12-21
 
 ### Para quem usa

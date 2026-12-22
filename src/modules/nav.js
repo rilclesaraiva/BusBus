@@ -162,23 +162,13 @@ export function updateHeaderAndNav(viewName){
 // removido: persistência total em todas as abas agora, sem limpeza
 // automática por tempo em nenhuma delas.
 const backBtn = el("globalBackBtn");
-const bottomNav = el("bottomNav");
-const bellBtn = el("bellBtn");
-if(viewName === "stops" || viewName === "search" || viewName === "config" || viewName === "route"){
-bottomNav.classList.remove("hidden");
-backBtn.classList.remove("show");
-} else {
-backBtn.classList.add("show");
-bottomNav.classList.add("hidden");
-}
-if(bellBtn) bellBtn.classList.toggle("show", viewName === "stops");
-document.querySelectorAll(".navBtn").forEach(btn => { btn.classList.remove("active"); btn.removeAttribute("aria-current"); });
-if(viewName === 'search') el("btnNavSearch").classList.add("active");
-if(viewName === 'stops' || viewName === 'lines' || viewName === 'map') el("btnNavHome").classList.add("active");
-if(viewName === 'config') el("btnNavConfig").classList.add("active");
-if(viewName === 'route') el("btnNavRoute").classList.add("active");
-const activeNav = document.querySelector(".navBtn.active");
-if(activeNav) activeNav.setAttribute("aria-current", "page");
+const headActions = el("headActions");
+// Sem barra inferior: só a Home tem os botões do topo (mensagens, rota,
+// ajustes); todas as outras telas (busca, rota, ajustes, linhas…) mostram
+// o botão de voltar, que leva de volta à Home.
+const isHome = viewName === "stops";
+backBtn.classList.toggle("show", !isHome);
+if(headActions) headActions.classList.toggle("show", isHome);
 }
 
 export function goBack(){

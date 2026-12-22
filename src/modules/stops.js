@@ -6,7 +6,7 @@ import L from "leaflet";
 import { state, CITY, isFavorite } from "./state.js";
 import { el, jsStr, lineFullName, escapeHTML, pick, fmtEta, dedupeBy, statusHTML, errMsg, render, mapLoadingHTML, isOfflineError, OFFLINE_MSG, fetchWithTimeout, friendlyErrMsg, prefixedErrMsg } from "./utils.js";
 import { api } from "./api.js";
-import { pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon, clockIcon } from "./icons.js";
+import { searchIcon, pinIcon, starIconFilled, starIconOutline, busIcon, gripIcon, clockIcon } from "./icons.js";
 import { getDepartureSchedule, fetchScheduledLinesAtStop } from "./api.js";
 import {
   destroyLeafletMap, initLeafletMapOnce, updateMapUserPosition, focusStopOnMap,
@@ -96,7 +96,11 @@ subtitleEl.textContent = state.coord
 ? `Radar de ${state.radarRadius}m (${state.locSource})`
 : "Buscando sua localização…";
 }
+resetStopsList(); // cada vez que a Home é montada, a lista volta a mostrar só as 10 primeiras
 render(`
+<button class="searchPill" id="searchPill" onclick="navTo('search')" aria-label="Buscar parada ou linha">
+${searchIcon}<span>Nome da rua ou da parada…</span>
+</button>
 <div class="mainMapContainer">
 <div id="mapContainer"></div>
 <div class="mapLoadingOverlay" id="mapLoadingOverlay">${mapLoadingHTML("Carregando mapa…")}</div>
@@ -259,10 +263,44 @@ reorderFavoriteStops(ids);
 document.addEventListener("pointerup", endFavDrag);
 document.addEventListener("pointercancel", endFavDrag);
 
+// Lista de paradas próximas em páginas de 10: mostra as 10 primeiras, "Ver
+// mais" abre mais 10 por vez e, quando acabaram, o botão vira "Fechar lista".
+// Tocar no título também fecha; abrir de novo só pelo botão. Estado só em
+// memória (volta a 10 ao remontar a Home).
+export const STOPS_PAGE = 10;
+export let stopsShown = STOPS_PAGE;
+
+export function stopsListControls(total, shown){
+if(total === 0) return { button: null };
+if(shown <= 0) return { button: { action: "showMoreStops()", label: `Mostrar paradas próximas (${total})` } };
+if(shown < total){
+const left = total - shown;
+return { button: { action: "showMoreStops()", label: `Ver mais (${Math.min(STOPS_PAGE, left)} de ${left} restantes)` } };
+}
+if(total > STOPS_PAGE) return { button: { action: "closeStopsList()", label: "Fechar lista" } };
+return { button: null };
+}
+
+export function resetStopsList(){ stopsShown = STOPS_PAGE; }
+
+export function showMoreStops(){
+stopsShown = Math.min(state.stops.length, Math.max(0, stopsShown) + STOPS_PAGE);
+renderStopsListOnly();
+}
+
+export function closeStopsList(){
+if(stopsShown <= 0) return; // o título só fecha; quem abre é o botão
+stopsShown = 0;
+renderStopsListOnly();
+const t = el("stopsTitle");
+if(t && t.scrollIntoView) t.scrollIntoView({ block: "nearest" });
+}
+
 export function renderStopsListOnly(){
 const listEl = el("stopList");
 if(!listEl) return;
-const html = state.stops.map(s => `
+const total = state.stops.length;
+const html = state.stops.slice(0, Math.max(0, stopsShown)).map(s => `
 <div class="stopCard" onclick="focusStopOnMap(${s.lat}, ${s.lng}); selectStop('${s.id}')">
 <div class="stopIcon">${pinIcon}</div>
 <div class="stopInfo">
@@ -270,10 +308,14 @@ const html = state.stops.map(s => `
 <div class="meta">Toque para ver as linhas neste sentido</div>
 </div>
 </div>`).join("");
+const open = stopsShown > 0 && total > 0;
+const { button } = stopsListControls(total, stopsShown);
+const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>`;
 listEl.innerHTML = `
 ${renderFavoritesSection()}
-<div class="sectionTitle">${state.stops.length} parada(s) próximas encontradas</div>
-${html || `<div class="empty">${pinIcon}<div>Nenhuma parada encontrada por aqui. Aumente o raio em Ajustes › Mapa e navegação ou procure pela aba Pesquisar.</div></div>`}
+<div class="sectionTitle${open ? " isOpenable" : ""}" id="stopsTitle"${open ? ` onclick="closeStopsList()" role="button" aria-label="Fechar lista de paradas próximas"` : ""}><span>${total} parada(s) próximas encontradas</span>${open ? chev : ""}</div>
+${html || (total === 0 ? `<div class="empty">${pinIcon}<div>Nenhuma parada encontrada por aqui. Aumente o raio em Ajustes › Mapa e navegação ou procure pela busca no topo.</div></div>` : "")}
+${button ? `<button class="moreBtn" id="stopsMoreBtn" onclick="${button.action}">${button.label}</button>` : ""}
 `;
 }
 

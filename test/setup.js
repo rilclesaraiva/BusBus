@@ -24,17 +24,11 @@ const SHELL_HTML = `
 <h1>BusBus</h1>
 <p id="subtitle">Belém em tempo real</p>
 </div>
-<button class="bellBtn" id="bellBtn">
+<div class="headActions" id="headActions"><button class="headBtn" id="bellBtn">
 <span class="bellDot" id="bellDot"></span>
-</button>
+</button></div>
 </header>
 <div id="screens"></div>
-<nav class="bottomNav" id="bottomNav">
-<button class="navBtn" id="btnNavSearch"></button>
-<button class="navBtn active" id="btnNavHome"></button>
-<button class="navBtn" id="btnNavRoute"></button>
-<button class="navBtn" id="btnNavConfig"></button>
-</nav>
 </div>
 `;
 
@@ -53,9 +47,6 @@ beforeEach(() => {
   document.getElementById("screens").innerHTML = "";
   document.getElementById("subtitle").textContent = "";
   document.getElementById("globalBackBtn").classList.remove("show");
-  document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("bellDot").classList.remove("show");
-  document.querySelectorAll(".navBtn").forEach(btn => btn.classList.remove("active"));
-  document.getElementById("btnNavHome").classList.add("active");
   try{ history.replaceState({ label: "stops" }, "", "#stops"); }catch(e){}
 });
