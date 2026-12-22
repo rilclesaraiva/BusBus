@@ -116,8 +116,11 @@ noSignalTimer = setTimeout(() => { if(state.gpsStatus === "searching") handleGps
 }
 
 // O Android avisou que a "Localização" ligou.
-export function nativeGpsOn(){
-if(!nativeRunning) startNative(); else beginSearching();
+export async function nativeGpsOn(){
+if(!nativeRunning){ startNative(); return; }
+beginSearching();
+// refaz o registro no Android: com a Localização recém-ligada, garante que as posições voltem a chegar
+try{ await GpsState.restartWatch(); }catch(e){ console.error("[BusBus] não reiniciou a busca nativa:", e); }
 }
 
 export function onNativePosition(p){
@@ -131,7 +134,7 @@ onFix({ coords: { latitude: p.lat, longitude: p.lng } }, isGps ? "GPS Vivo" : "W
 async function nativeRetry(){
 if(!nativeRunning){ await startNative(); return; }
 const { enabled } = await GpsState.isEnabled();
-if(enabled && state.gpsStatus === "off") beginSearching();
+if(enabled && state.gpsStatus === "off") nativeGpsOn();
 if(!enabled && state.gpsStatus !== "off") handleGpsError({ code: 2 });
 }
 

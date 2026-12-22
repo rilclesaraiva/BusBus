@@ -7,6 +7,7 @@ const fake = vi.hoisted(() => ({
     checkLocationPermission: vi.fn(async () => ({ granted: fake.granted })),
     requestLocationPermission: vi.fn(async () => ({ granted: fake.granted })),
     startWatch: vi.fn(async () => {}),
+    restartWatch: vi.fn(async () => {}),
     isEnabled: vi.fn(async () => ({ enabled: fake.enabled })),
   },
 }));
@@ -35,7 +36,9 @@ describe("localização nativa", () => {
     fake.enabled = true;
     gps.nativeGpsOn();
     expect(state.gpsStatus).toBe("searching");
-    expect(fake.GpsState.startWatch).toHaveBeenCalledTimes(1); // sem reiniciar nada
+    await tick();
+    expect(fake.GpsState.startWatch).toHaveBeenCalledTimes(1);
+    expect(fake.GpsState.restartWatch).toHaveBeenCalledTimes(1); // registro refeito no Android ao ligar
     gps.onNativePosition({ lat: -1.45, lng: -48.49, provider: "gps", accuracy: 8 });
     expect(state.gpsStatus).toBe("ok");
     expect(state.coord).toEqual({ lat: -1.45, lng: -48.49 });

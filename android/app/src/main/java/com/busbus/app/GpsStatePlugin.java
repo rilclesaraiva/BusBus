@@ -83,8 +83,16 @@ public class GpsStatePlugin extends Plugin {
         receiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
+                boolean on = enabled();
+                // Localização acabou de ligar: refaz o registro das atualizações. Em alguns
+                // aparelhos o pedido feito com a localização desligada não volta a entregar
+                // posições sozinho; registrar de novo é o que garante a posição.
+                if (on && wanted) {
+                    stopUpdates();
+                    registerUpdates();
+                }
                 JSObject data = new JSObject();
-                data.put("enabled", enabled());
+                data.put("enabled", on);
                 notifyListeners("gpsChanged", data);
             }
         };
@@ -173,6 +181,22 @@ public class GpsStatePlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         if (wanted) registerUpdates();
+    }
+
+    /** Descarta o registro atual e registra de novo (usado quando a Localização liga). */
+    @PluginMethod
+    public void restartWatch(PluginCall call) {
+        if (!hasFine() && !hasCoarse()) {
+            call.reject("permission");
+            return;
+        }
+        wanted = true;
+        stopUpdates();
+        if (!registerUpdates()) {
+            call.reject("permission");
+            return;
+        }
+        call.resolve();
     }
 
     @PluginMethod
