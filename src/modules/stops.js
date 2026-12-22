@@ -36,9 +36,34 @@ if(code >= 95) return "⛈️";
 return "🌡️";
 }
 
+// Open-Meteo devolve colunas paralelas (time[], temperature_2m[]…); vira uma
+// lista de horas {hora, code, temp, prob}. Dados ausentes viram lista vazia.
+export function parseHourly(h){
+if(!h || !Array.isArray(h.time)) return [];
+return h.time.map((t, i) => ({
+hora: String(t).slice(11, 16),
+code: h.weather_code ? h.weather_code[i] : null,
+temp: h.temperature_2m && h.temperature_2m[i] != null ? Math.round(h.temperature_2m[i]) : null,
+prob: h.precipitation_probability && h.precipitation_probability[i] != null ? Math.round(h.precipitation_probability[i]) : null,
+})).filter(x => x.temp != null);
+}
+
+export function hourlyHTML(list){
+if(!list || list.length === 0) return `<div class="hourlyTitle">Previsão por hora</div><div class="hourlyEmpty">Previsão por hora indisponível no momento.</div>`;
+const drop = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>`;
+return `<div class="hourlyTitle">Previsão por hora</div>
+<div class="hourlyStrip">${list.map((x, i) => `
+<div class="hourlyItem${i === 0 ? " now" : ""}">
+<div class="hTime">${escapeHTML(x.hora)}</div>
+<div class="hIcon">${weatherEmoji(x.code)}</div>
+<div class="hTemp">${x.temp}°</div>
+<div class="hProb">${x.prob != null ? `${drop}${x.prob}%` : ""}</div>
+</div>`).join("")}</div>`;
+}
+
 export async function fetchWeather(lat, lng){
 try{
-const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,weather_code,precipitation&timezone=auto`;
+const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,weather_code,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=12&timezone=auto`;
 const res = await fetchWithTimeout(url);
 if(!res.ok) return;
 const data = await res.json();
@@ -48,7 +73,8 @@ state.weather = {
 temp: Math.round(c.temperature_2m),
 feels: Math.round(c.apparent_temperature),
 code: c.weather_code,
-precip: c.precipitation
+precip: c.precipitation,
+hourly: parseHourly(data.hourly)
 };
 renderWeatherChip();
 }catch(e){ console.error("[BusBus] clima falhou:", e); }
@@ -74,9 +100,7 @@ if(!mapWrap) return;
 const div = document.createElement("div");
 div.id = "weatherDetailCard";
 div.className = "weatherDetailCard";
-div.innerHTML = `<b>Previsão agora:</b> ${weatherEmoji(w.code)} ${w.temp}°C, sensação de ${w.feels}°C.`
-+ (w.precip > 0 ? ` Chuva em curso (${w.precip}mm).` : " Sem chuva no momento.")
-+ ` Bom saber se vale esperar o ônibus com guarda-chuva ou não.`;
+div.innerHTML = hourlyHTML(w.hourly);
 mapWrap.insertAdjacentElement("afterend", div);
 }
 
@@ -98,7 +122,7 @@ subtitleEl.textContent = state.coord
 }
 resetStopsList(); // cada vez que a Home é montada, a lista volta a mostrar só as 10 primeiras
 render(`
-<button class="searchPill" id="searchPill" onclick="navTo('search')" aria-label="Buscar parada ou linha">
+<button class="searchPill" id="searchPill" onclick="openSearchFromHome()" aria-label="Buscar parada ou linha">
 ${searchIcon}<span>Nome da rua ou da parada…</span>
 </button>
 <div class="mainMapContainer">
@@ -264,33 +288,31 @@ document.addEventListener("pointerup", endFavDrag);
 document.addEventListener("pointercancel", endFavDrag);
 
 // Lista de paradas próximas em páginas de 10: mostra as 10 primeiras, "Ver
-// mais" abre mais 10 por vez e, quando acabaram, o botão vira "Fechar lista".
-// Tocar no título também fecha; abrir de novo só pelo botão. Estado só em
-// memória (volta a 10 ao remontar a Home).
+// mais" abre mais 10 por vez e, quando acabaram, o botão vira "Mostrar menos".
+// "Mostrar menos" e o toque no título (quando há mais de 10 abertas) voltam
+// ao mínimo de 10 do início. Estado só em memória (volta a 10 ao remontar a Home).
 export const STOPS_PAGE = 10;
 export let stopsShown = STOPS_PAGE;
 
 export function stopsListControls(total, shown){
-if(total === 0) return { button: null };
-if(shown <= 0) return { button: { action: "showMoreStops()", label: `Mostrar paradas próximas (${total})` } };
+if(total <= STOPS_PAGE) return { button: null };
 if(shown < total){
 const left = total - shown;
 return { button: { action: "showMoreStops()", label: `Ver mais (${Math.min(STOPS_PAGE, left)} de ${left} restantes)` } };
 }
-if(total > STOPS_PAGE) return { button: { action: "closeStopsList()", label: "Fechar lista" } };
-return { button: null };
+return { button: { action: "collapseStopsList()", label: "Mostrar menos" } };
 }
 
 export function resetStopsList(){ stopsShown = STOPS_PAGE; }
 
 export function showMoreStops(){
-stopsShown = Math.min(state.stops.length, Math.max(0, stopsShown) + STOPS_PAGE);
+stopsShown = Math.min(state.stops.length, stopsShown + STOPS_PAGE);
 renderStopsListOnly();
 }
 
-export function closeStopsList(){
-if(stopsShown <= 0) return; // o título só fecha; quem abre é o botão
-stopsShown = 0;
+export function collapseStopsList(){
+if(stopsShown <= STOPS_PAGE) return;
+stopsShown = STOPS_PAGE;
 renderStopsListOnly();
 const t = el("stopsTitle");
 if(t && t.scrollIntoView) t.scrollIntoView({ block: "nearest" });
@@ -300,7 +322,7 @@ export function renderStopsListOnly(){
 const listEl = el("stopList");
 if(!listEl) return;
 const total = state.stops.length;
-const html = state.stops.slice(0, Math.max(0, stopsShown)).map(s => `
+const html = state.stops.slice(0, stopsShown).map(s => `
 <div class="stopCard" onclick="focusStopOnMap(${s.lat}, ${s.lng}); selectStop('${s.id}')">
 <div class="stopIcon">${pinIcon}</div>
 <div class="stopInfo">
@@ -308,12 +330,12 @@ const html = state.stops.slice(0, Math.max(0, stopsShown)).map(s => `
 <div class="meta">Toque para ver as linhas neste sentido</div>
 </div>
 </div>`).join("");
-const open = stopsShown > 0 && total > 0;
+const open = stopsShown > STOPS_PAGE && total > STOPS_PAGE;
 const { button } = stopsListControls(total, stopsShown);
 const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>`;
 listEl.innerHTML = `
 ${renderFavoritesSection()}
-<div class="sectionTitle${open ? " isOpenable" : ""}" id="stopsTitle"${open ? ` onclick="closeStopsList()" role="button" aria-label="Fechar lista de paradas próximas"` : ""}><span>${total} parada(s) próximas encontradas</span>${open ? chev : ""}</div>
+<div class="sectionTitle${open ? " isOpenable" : ""}" id="stopsTitle"${open ? ` onclick="collapseStopsList()" role="button" aria-label="Mostrar só as primeiras 10 paradas"` : ""}><span>${total} parada(s) próximas encontradas</span>${open ? chev : ""}</div>
 ${html || (total === 0 ? `<div class="empty">${pinIcon}<div>Nenhuma parada encontrada por aqui. Aumente o raio em Ajustes › Mapa e navegação ou procure pela busca no topo.</div></div>` : "")}
 ${button ? `<button class="moreBtn" id="stopsMoreBtn" onclick="${button.action}">${button.label}</button>` : ""}
 `;

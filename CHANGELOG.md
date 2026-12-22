@@ -9,12 +9,15 @@ Formato livremente inspirado em [Keep a Changelog](https://keepachangelog.com/pt
 ### Para quem usa
 
 - Tela inicial reestruturada: a barra de navegação inferior saiu. No topo ficam o sino de mensagens, o botão **Rota** e o botão **Ajustes** (canto direito), e acima do mapa há uma busca em formato de pílula que abre a tela de busca. As outras telas (busca, rota, ajustes) agora têm o botão de voltar no topo.
-- Lista de "paradas próximas": mostra 10 por vez. O botão "Ver mais" abre mais 10 a cada toque; ao chegar ao fim, o botão vira "Fechar lista". Tocar no título também fecha a lista; para abrir de novo, só pelo botão.
+- Lista de "paradas próximas": mostra 10 por vez. O botão "Ver mais" abre mais 10 a cada toque; ao chegar ao fim, o botão vira "Mostrar menos" e volta ao mínimo de 10 do início. Tocar no título (com mais de 10 abertas) faz o mesmo.
+- Ao tocar na busca da tela inicial, o teclado já abre pronto para digitar.
+- Na busca, o texto de PONTO e o de LINHA são separados: o que você escreve numa aba não aparece na outra.
+- Ao tocar no clima do mapa, agora aparece a **previsão por hora** (próximas 12 horas, com temperatura e chance de chuva) no lugar do texto antigo.
 
 ### Para quem mantém
 
 - `index.html`/`styles.css`/`nav.js`: removidos `.bottomNav` e `.navBtn`; novos `.headActions`/`.headBtn` e `.searchPill`. `updateHeaderAndNav` agora só alterna voltar × botões do topo.
-- `stops.js`: `stopsShown`, `showMoreStops`, `closeStopsList`, `resetStopsList`, `stopsListControls`; teste em `test/stops-pagination.test.js`.
+- `stops.js`: `stopsShown`, `showMoreStops`, `collapseStopsList`, `resetStopsList`, `stopsListControls`, `parseHourly`, `hourlyHTML`; `search.js`: `searchQueries`, `openSearchFromHome`; teste em `test/stops-pagination.test.js`.
 
 ## [1.9.0] — 2026-12-21
 

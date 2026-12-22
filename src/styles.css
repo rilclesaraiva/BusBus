@@ -122,8 +122,17 @@ color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;}
 .weatherChip .wIcon{font-size:15px;line-height:1;}
 .weatherChip .wFeels{opacity:.65;font-weight:500;}
 .weatherDetailCard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);
-padding:14px 16px;margin:0 20px 12px;font-size:13px;color:var(--ink-soft);line-height:1.6;}
-.weatherDetailCard b{color:var(--ink);}
+padding:14px 12px 12px;margin:0 20px 12px;}
+.hourlyTitle{font-size:14px;font-weight:600;color:var(--ink);margin:0 4px 10px;}
+.hourlyEmpty{font-size:13px;color:var(--ink-soft);margin:0 4px;}
+.hourlyStrip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;}
+.hourlyItem{flex:0 0 25%;min-width:64px;text-align:center;scroll-snap-align:start;padding:4px 0;}
+.hTime{font-size:14px;font-weight:500;color:var(--ink-soft);}
+.hourlyItem.now .hTime{color:var(--ink);font-weight:700;}
+.hIcon{font-size:26px;line-height:1;margin:12px 0;}
+.hTemp{font-size:18px;font-weight:700;color:var(--ink);}
+.hProb{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--ink-soft);margin-top:4px;min-height:16px;}
+.hProb svg{color:#4a90e2;}
 /* Aviso sob os campos de origem/destino da Rota (ver renderRouteScreen em
 trip-planner.js) — o Photon (serviço de busca por aproximação) responde
 numa navegação direta pelo navegador mas o fetch() de dentro do app não

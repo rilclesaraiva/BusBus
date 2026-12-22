@@ -113,11 +113,11 @@ if("serviceWorker" in navigator && (location.protocol === "http:" || location.pr
 import { goBack, navTo } from "./modules/nav.js";
 import {
   clearSearchHistory, clearSearchInput, runHistorySearch, setSearchType, handleSearch,
-  searchSelectStop, searchSelectLine, handleSearchInputFocus,
+  searchSelectStop, searchSelectLine, handleSearchInputFocus, openSearchFromHome,
 } from "./modules/search.js";
 import {
   selectStop, selectLine, openFavoriteStop, toggleFavorite, toggleFocusBus, showScheduleModal, showStopSchedulesModal, toggleStopScheduleRow,
-  showMoreStops, closeStopsList,
+  showMoreStops, collapseStopsList,
   toggleFollowBus, toggleWeatherDetail,
 } from "./modules/stops.js";
 import { recenterMap, resetOrientation, focusStopOnMap } from "./modules/map.js";
@@ -150,8 +150,8 @@ Object.assign(window, {
   state,
   goBack, navTo,
   clearSearchHistory, clearSearchInput, runHistorySearch, setSearchType, handleSearch,
-  searchSelectStop, searchSelectLine, handleSearchInputFocus,
-  showMoreStops, closeStopsList,
+  searchSelectStop, searchSelectLine, handleSearchInputFocus, openSearchFromHome,
+  showMoreStops, collapseStopsList,
   selectStop, selectLine, openFavoriteStop, focusStopOnMap, toggleFavorite, toggleFocusBus, showScheduleModal, showStopSchedulesModal, toggleStopScheduleRow,
   recenterMap, resetOrientation, toggleFollowBus, openLegLive, showRouteStreetsModal,
   toggleWeatherDetail, retryLast,

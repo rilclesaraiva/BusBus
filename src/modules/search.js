@@ -7,7 +7,7 @@ import { el, jsStr, escapeHTML, lineFullName, friendlyErrMsg, prefixedErrMsg, st
 import { pinIcon, clockIcon } from "./icons.js";
 import { ensureAllPoints, ensureAllLines, api } from "./api.js";
 import { CITY } from "./state.js";
-import { pushNav, bumpNavToken, navToken } from "./nav.js";
+import { pushNav, bumpNavToken, navToken, navTo } from "./nav.js";
 import { destroyLeafletMap } from "./map.js";
 // Importação circular de propósito: selecionar um resultado de busca abre a
 // tela de linhas da parada (stops.js) ou a tela de GPS da linha. Só
@@ -109,8 +109,21 @@ restoreSearchScrollIfPending();
 }
 
 export function setSearchType(type){
+// Cada aba lembra o próprio texto: o que foi escrito em PONTO não vai pra
+// LINHA e vice-versa (e volta quando a pessoa retorna à aba).
+if(!state.searchQueries) state.searchQueries = { ponto: "", linha: "" };
+state.searchQueries[state.searchType] = state.searchQuery;
 state.searchType = type;
+state.searchQuery = state.searchQueries[type] || "";
 renderSearchScreen();
+}
+
+// Toque na pílula da Home: abre a busca e já põe o cursor no campo. O focus()
+// precisa rodar dentro do mesmo toque (gesto da pessoa) pra o Android abrir o teclado.
+export function openSearchFromHome(){
+navTo("search");
+const input = el("searchInput");
+if(input) input.focus();
 }
 
 // Extraído do atributo onfocus do campo de busca pra uma função de verdade:

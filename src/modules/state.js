@@ -43,6 +43,7 @@ linesTimer: null, // polling da tela "linhas em uma parada" (ver startLinesPolli
 watchGpsId: null,
 lastError: null,
 searchQuery: "",
+searchQueries: { ponto: "", linha: "" }, // texto de cada aba da busca, guardado separado (PONTO e LINHA não dividem o campo)
 searchType: "ponto",
 weather: null,
 lastWeatherFetchCoord: null,
